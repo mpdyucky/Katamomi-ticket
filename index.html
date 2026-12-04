@@ -344,13 +344,12 @@
         <span class="label" style="margin:0;">枚数</span>
         <div class="quick-group">
           <button type="button" class="quick-btn active" data-amt="1">1枚</button>
-          <button type="button" class="quick-btn" data-amt="3">3枚</button>
-          <button type="button" class="quick-btn" data-amt="5">5枚</button>
+          <button type="button" class="quick-btn" data-amt="0.5">半チケ</button>
         </div>
       </div>
       <div class="stepper">
         <button id="btn-dec" type="button" class="step-btn">−</button>
-        <input id="amount-input" type="number" min="1" max="999" value="1" class="step-input">
+        <input id="amount-input" type="number" min="0.5" max="999" step="0.5" value="1" class="step-input">
         <button id="btn-inc" type="button" class="step-btn">＋</button>
       </div>
 
@@ -439,15 +438,19 @@
       el.classList.toggle('show', pendingOps > 0);
     }
 
+    function roundHalf(n) {
+      return Math.round(n * 2) / 2;
+    }
+
     function recalcTotals() {
       let added = 0, used = 0;
       for (const item of appData.history) {
-        if (item.type === 'add') added += item.amount;
-        else used += item.amount;
+        if (item.type === 'add') added += Number(item.amount) || 0;
+        else used += Number(item.amount) || 0;
       }
-      appData.totalAdded = added;
-      appData.totalUsed = used;
-      appData.balance = added - used;
+      appData.totalAdded = Math.round(added * 10) / 10;
+      appData.totalUsed = Math.round(used * 10) / 10;
+      appData.balance = Math.round((added - used) * 10) / 10;
     }
 
     function pulseBalanceCard() {
@@ -714,12 +717,13 @@
     async function submitRecord(type) {
       const amtEl = document.getElementById('amount-input');
       const memoEl = document.getElementById('memo-input');
-      let amount = parseInt(amtEl.value, 10);
-      if (isNaN(amount) || amount < 1) amount = 1;
+      let raw = parseFloat(amtEl.value);
+      let amount = isNaN(raw) ? 1 : roundHalf(raw);
+      if (amount < 0.5) amount = 0.5;
       if (amount > 999) amount = 999;
       const memo = memoEl.value.trim();
 
-      if (type === 'use' && amount > appData.balance) {
+      if (type === 'use' && Math.round(amount * 10) > Math.round(appData.balance * 10)) {
         playBoulderEffect();
         showToast(`残高不足です（現在の残高：${appData.balance}枚）`);
         return;
@@ -775,25 +779,29 @@
 
     function updateQuick(val) {
       document.querySelectorAll('.quick-btn').forEach(btn => {
-        btn.classList.toggle('active', parseInt(btn.dataset.amt, 10) === val);
+        btn.classList.toggle('active', parseFloat(btn.dataset.amt) === val);
       });
     }
 
     document.getElementById('btn-refresh').addEventListener('click', () => fetchState(true));
     document.getElementById('btn-dec').addEventListener('click', () => {
       const el = document.getElementById('amount-input');
-      const n = Math.max(1, (parseInt(el.value, 10) || 1) - 1);
+      const cur = parseFloat(el.value);
+      const base = isNaN(cur) ? 1 : cur;
+      const n = Math.max(0.5, roundHalf(base - 0.5));
       el.value = String(n); updateQuick(n);
     });
     document.getElementById('btn-inc').addEventListener('click', () => {
       const el = document.getElementById('amount-input');
-      const n = Math.min(999, (parseInt(el.value, 10) || 1) + 1);
+      const cur = parseFloat(el.value);
+      const base = isNaN(cur) ? 0.5 : cur;
+      const n = Math.min(999, roundHalf(base + 0.5));
       el.value = String(n); updateQuick(n);
     });
-    document.getElementById('amount-input').addEventListener('input', e => updateQuick(parseInt(e.target.value, 10)));
+    document.getElementById('amount-input').addEventListener('input', e => updateQuick(parseFloat(e.target.value)));
     document.querySelectorAll('.quick-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const v = parseInt(btn.dataset.amt, 10);
+        const v = parseFloat(btn.dataset.amt);
         document.getElementById('amount-input').value = String(v);
         updateQuick(v);
       });
