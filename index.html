@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="肩揉み券">
+  <meta name="theme-color" content="#faf7f2">
+  <title>肩揉みチケット</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #faf7f2;
+      color: #2c2420;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(52px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 440px; margin: 0 auto; padding: 18px 16px; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 14px; background: #f3e5dc; color: #c85a3f;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 2px;
+      font-size: 11px; font-weight: 700; color: #6d5d55;
+    }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sync-badge {
+      font-size: 11px; font-weight: 700; color: #2a9d8f; background: #e8f6f4;
+      padding: 5px 9px; border-radius: 10px; display: none;
+    }
+    .sync-badge.show { display: inline-block; }
+    .icon-btn {
+      border: 1px solid #eadfd6; background: #fff; color: #6d5d55; border-radius: 12px;
+      padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .ticket-card {
+      background: linear-gradient(135deg, #e07a5f 0%, #c85a3f 100%);
+      color: #fff; border-radius: 24px; padding: 22px; margin-bottom: 16px;
+      box-shadow: 0 10px 24px rgba(200, 90, 63, 0.22); position: relative; overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+    .ticket-card.pop { transform: scale(1.03); }
+    .ticket-card::before, .ticket-card::after {
+      content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%;
+      background: #faf7f2; top: 52%; transform: translateY(-50%);
+    }
+    .ticket-card::before { left: -11px; }
+    .ticket-card::after { right: -11px; }
+    .ticket-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .badge { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.22); font-size: 11px; font-weight: 700; }
+    .balance-row { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 14px; }
+    .balance-num { font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .balance-unit { font-size: 18px; font-weight: 700; opacity: 0.9; }
+    .notch-line { border-top: 1.5px dashed rgba(255,255,255,0.35); margin: 12px 0; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { background: rgba(255,255,255,0.16); border-radius: 14px; padding: 8px 12px; }
+    .stat-label { font-size: 11px; opacity: 0.8; }
+    .stat-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+    .card {
+      background: #fff; border: 1px solid #efe5dd; border-radius: 24px;
+      padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(44,36,32,0.03);
+    }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #7c6d65; margin-bottom: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-h { background: #3b82f6; }
+    .dot-w { background: #ec4899; }
+    .dot-o { background: #9ca3af; }
+
+    .amount-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .quick-group { display: flex; gap: 6px; }
+    .quick-btn {
+      border: none; background: #f6efe9; color: #6d5d55; font-size: 12px; font-weight: 700;
+      padding: 5px 11px; border-radius: 8px; cursor: pointer;
+    }
+    .quick-btn.active { background: #f3e5dc; color: #c85a3f; }
+    .stepper { display: flex; gap: 8px; margin-bottom: 16px; }
+    .step-btn {
+      width: 44px; height: 44px; border: none; border-radius: 12px; background: #f6efe9;
+      color: #4a3f39; font-size: 20px; font-weight: 700; cursor: pointer;
+    }
+    .step-btn:active { transform: scale(0.94); }
+    .step-input {
+      flex: 1; height: 44px; text-align: center; font-size: 18px; font-weight: 800;
+      border: 1px solid #e7dad0; border-radius: 12px; background: #faf7f2; color: #2c2420;
+    }
+    .memo-input {
+      width: 100%; padding: 11px 14px; font-size: 14px; border: 1px solid #e7dad0;
+      border-radius: 12px; background: #faf7f2; color: #2c2420; margin-bottom: 16px;
+    }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-add, .btn-use {
+      border: none; border-radius: 16px; padding: 15px 12px; color: #fff; font-size: 14px;
+      font-weight: 800; cursor: pointer; transition: transform 0.1s ease;
+    }
+    .btn-add:active, .btn-use:active { transform: scale(0.96); }
+    .btn-add { background: linear-gradient(135deg, #2a9d8f, #1f8276); box-shadow: 0 4px 14px rgba(42,157,143,0.3); }
+    .btn-use { background: linear-gradient(135deg, #e07a5f, #c85a3f); box-shadow: 0 4px 14px rgba(224,122,95,0.3); }
+
+    .hist-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .hist-title { font-size: 14px; font-weight: 800; margin: 0; }
+    .hist-count { font-size: 12px; font-weight: 500; color: #8b7a71; margin-left: 4px; }
+    .filter-group { display: flex; gap: 4px; }
+    .filter-btn {
+      border: none; background: #f6efe9; color: #6d5d55; font-size: 11px; font-weight: 700;
+      padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .filter-btn.active { background: #2c2420; color: #fff; }
+
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 12px 14px; border-radius: 16px; background: #faf7f2; border: 1px solid #efe5dd; margin-bottom: 10px;
+    }
+    .hist-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hist-actor { font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
+    .pill-add { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #e8f6f4; color: #2a9d8f; }
+    .pill-use { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #fbece8; color: #c85a3f; }
+    .hist-memo { font-size: 12px; color: #5d4f48; margin: 5px 0 0; word-break: break-word; }
+    .hist-time { font-size: 11px; color: #9c8b82; margin: 5px 0 0; }
+    .del-btn {
+      border: none; background: transparent; color: #a4938a; padding: 6px 8px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .del-btn:hover { background: #fdecec; color: #d64545; }
+    .empty {
+      text-align: center; padding: 28px 16px; border-radius: 16px; background: #faf7f2;
+      border: 1px dashed #e2d4c8; color: #8b7a71; font-size: 13px;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-bg.show { display: flex; }
+    .modal { background: #fff; border-radius: 22px; padding: 22px; width: 100%; max-width: 340px; }
+    .modal h3 { margin: 0 0 8px; font-size: 16px; }
+    .modal p { margin: 0 0 18px; font-size: 12px; color: #6d5d55; line-height: 1.6; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-cancel { border: none; background: #f6efe9; color: #6d5d55; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .btn-danger { border: none; background: #d64545; color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+
+    .toast {
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      background: #2c2420; color: #fff; padding: 11px 18px; border-radius: 14px;
+      font-size: 12px; font-weight: 700; display: none; z-index: 200; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+
+    #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 300; }
+    .fx-overlay {
+      position: fixed; inset: 0; pointer-events: none; z-index: 310;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+
+    .jackpot-wrap {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      animation: jackpotPop 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .jackpot-rays {
+      position: absolute; width: 300px; height: 300px; border-radius: 50%;
+      background: repeating-conic-gradient(rgba(255, 215, 0, 0.42) 0deg 14deg, rgba(255, 248, 196, 0.0) 14deg 30deg);
+      animation: spinRays 2.2s linear infinite; filter: blur(1px);
+    }
+    .jackpot-badge {
+      position: relative;
+      background: linear-gradient(135deg, #fff6b7 0%, #f7b733 48%, #fc4a1a 100%);
+      color: #fff; padding: 18px 30px; border-radius: 26px; border: 3px solid #fff8d6;
+      box-shadow: 0 0 36px rgba(255, 196, 0, 0.85), 0 12px 28px rgba(0,0,0,0.25); text-align: center;
+    }
+    .jackpot-sub { font-size: 12px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 1px 4px rgba(130, 50, 0, 0.5); }
+    .jackpot-main { font-size: 36px; font-weight: 900; line-height: 1.1; margin-top: 2px; text-shadow: 0 3px 8px rgba(130, 50, 0, 0.55); }
+    @keyframes spinRays { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes jackpotPop {
+      0% { opacity: 0; transform: scale(0.35) rotate(-6deg); }
+      18% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+      30% { opacity: 1; transform: scale(0.98) rotate(0deg); }
+      78% { opacity: 1; transform: scale(1.02) translateY(0); }
+      100% { opacity: 0; transform: scale(1.18) translateY(-28px); }
+    }
+
+    .tear-stage { position: relative; width: 270px; height: 124px; display: flex; align-items: center; justify-content: center; }
+    .tear-half {
+      position: absolute; top: 0; width: 135px; height: 124px;
+      background: linear-gradient(135deg, #f08a6c 0%, #c85a3f 100%);
+      color: #fff; box-shadow: 0 14px 28px rgba(44,36,32,0.28);
+      display: flex; flex-direction: column; justify-content: center; overflow: hidden;
+    }
+    .tear-left {
+      left: 0; border-radius: 18px 0 0 18px; padding-left: 18px;
+      border-right: 2px dashed rgba(255,255,255,0.75); transform-origin: bottom left;
+      animation: ripLeft 1.05s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+    }
+    .tear-right {
+      right: 0; border-radius: 0 18px 18px 0; padding-right: 16px; align-items: flex-end; text-align: right;
+      border-left: 2px dashed rgba(255,255,255,0.75); transform-origin: bottom right;
+      animation: ripRight 1.05s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+    }
+    .tear-title { font-size: 12px; font-weight: 800; opacity: 0.9; }
+    .tear-big { font-size: 24px; font-weight: 900; margin-top: 2px; white-space: nowrap; }
+    .tear-stamp {
+      position: absolute; z-index: 5; border: 3px solid #c85a3f; color: #c85a3f;
+      background: rgba(255, 250, 245, 0.95); padding: 6px 16px; border-radius: 10px;
+      font-size: 18px; font-weight: 900; letter-spacing: 2px; transform: rotate(-10deg);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.16); animation: stampPop 1.05s ease-out forwards;
+    }
+    .tear-flash {
+      position: absolute; width: 6px; height: 140px; background: #fff;
+      box-shadow: 0 0 18px #fff; border-radius: 4px; animation: flashLine 0.45s ease-out forwards;
+    }
+    @keyframes ripLeft {
+      0% { opacity: 0; transform: scale(0.75); }
+      18% { opacity: 1; transform: scale(1.02) translate(0, 0) rotate(0deg); }
+      32% { opacity: 1; transform: translate(-2px, 0) rotate(-1deg); }
+      100% { opacity: 0; transform: translate(-72px, 56px) rotate(-26deg); }
+    }
+    @keyframes ripRight {
+      0% { opacity: 0; transform: scale(0.75); }
+      18% { opacity: 1; transform: scale(1.02) translate(0, 0) rotate(0deg); }
+      32% { opacity: 1; transform: translate(2px, 0) rotate(1deg); }
+      100% { opacity: 0; transform: translate(72px, 68px) rotate(28deg); }
+    }
+    @keyframes flashLine {
+      0% { opacity: 0; transform: scaleY(0); }
+      30% { opacity: 1; transform: scaleY(1); }
+      100% { opacity: 0; transform: scaleY(1.2); }
+    }
+    @keyframes stampPop {
+      0% { opacity: 0; transform: scale(1.8) rotate(-14deg); }
+      35% { opacity: 0; transform: scale(1.6) rotate(-14deg); }
+      52% { opacity: 1; transform: scale(1.0) rotate(-8deg); }
+      82% { opacity: 1; transform: scale(1.0) rotate(-8deg); }
+      100% { opacity: 0; transform: scale(0.9) translateY(-10px) rotate(-8deg); }
+    }
+
+    .impact-shake { animation: screenShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-7px, 6px); }
+      30% { transform: translate(7px, -5px); }
+      45% { transform: translate(-6px, 4px); }
+      60% { transform: translate(5px, -3px); }
+      75% { transform: translate(-3px, 2px); }
+    }
+    .boulder-stage { position: relative; width: 280px; height: 220px; display: flex; align-items: center; justify-content: center; }
+    .boulder-rock {
+      position: relative; z-index: 3; width: 220px; height: 176px;
+      filter: drop-shadow(0 18px 22px rgba(25, 20, 18, 0.45));
+      animation: boulderDrop 1.35s linear forwards;
+    }
+    .boulder-shockwave {
+      position: absolute; bottom: 18px; width: 240px; height: 48px;
+      border-radius: 50%; border: 4px solid rgba(120, 108, 98, 0.7);
+      opacity: 0; z-index: 1; animation: shockRing 0.55s ease-out 0.24s forwards;
+    }
+    .boulder-sfx {
+      position: absolute; top: 8px; right: 2px; z-index: 5; font-size: 24px; font-weight: 900; color: #ff3b30;
+      text-shadow: 2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 0 4px 10px rgba(0,0,0,0.3);
+      transform: rotate(10deg); opacity: 0; animation: sfxPop 1.05s ease-out 0.24s forwards;
+    }
+    @keyframes boulderDrop {
+      0% { opacity: 1; transform: translateY(-95vh) rotate(-10deg) scale(0.95); }
+      17% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1.12, 0.86); }
+      24% { opacity: 1; transform: translateY(-16px) rotate(2deg) scale(0.96, 1.04); }
+      31% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1.03, 0.97); }
+      38% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1, 1); }
+      82% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1, 1); }
+      100% { opacity: 0; transform: translateY(18px) scale(0.96); }
+    }
+    @keyframes shockRing { 0% { opacity: 0.9; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.45); } }
+    @keyframes sfxPop {
+      0% { opacity: 0; transform: scale(0.4) rotate(16deg); }
+      18% { opacity: 1; transform: scale(1.15) rotate(8deg); }
+      32% { opacity: 1; transform: scale(1) rotate(10deg); }
+      80% { opacity: 1; transform: scale(1) rotate(10deg); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.95) rotate(10deg); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+  <div id="fx-overlay" class="fx-overlay"></div>
+
+  <div id="denied-screen" class="wrap hidden" style="padding-top: 90px;">
+    <div class="card" style="text-align: center;">
+      <h2 style="margin: 0 0 8px; font-size: 18px;">アクセス権限がありません</h2>
+      <p style="margin: 0; font-size: 12px; color: #7c6d65; line-height: 1.6;">専用URLからアクセスしてください。</p>
+    </div>
+  </div>
+
+  <div id="app-screen" class="wrap hidden">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">券</div>
+        <div>
+          <h1>肩揉みチケット</h1>
+          <div class="user-pill">
+            <span id="user-dot" class="dot dot-o"></span>
+            <span id="current-user-label">確認中...</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <span id="sync-badge" class="sync-badge">同期中...</span>
+        <button id="btn-refresh" type="button" class="icon-btn">更新</button>
+      </div>
+    </div>
+
+    <div id="ticket-card" class="ticket-card">
+      <div class="ticket-top">
+        <span>現在のチケット残高</span>
+        <span id="balance-badge" class="badge">読み込み中</span>
+      </div>
+      <div class="balance-row">
+        <span id="balance-value" class="balance-num">-</span>
+        <span class="balance-unit">枚</span>
+      </div>
+      <div class="notch-line"></div>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">これまでの追加</div>
+          <div class="stat-val"><span id="total-added">0</span> 枚</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">これまでの使用</div>
+          <div class="stat-val"><span id="total-used">0</span> 枚</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="amount-head">
+        <span class="label" style="margin:0;">枚数</span>
+        <div class="quick-group">
+          <button type="button" class="quick-btn active" data-amt="1">1枚</button>
+          <button type="button" class="quick-btn" data-amt="3">3枚</button>
+          <button type="button" class="quick-btn" data-amt="5">5枚</button>
+        </div>
+      </div>
+      <div class="stepper">
+        <button id="btn-dec" type="button" class="step-btn">−</button>
+        <input id="amount-input" type="number" min="1" max="999" value="1" class="step-input">
+        <button id="btn-inc" type="button" class="step-btn">＋</button>
+      </div>
+
+      <span class="label">ひとことメモ（任意）</span>
+      <input id="memo-input" type="text" maxlength="60" placeholder="例：家事ありがとう、15分コース など" class="memo-input">
+
+      <div class="action-grid">
+        <button id="btn-add" type="button" class="btn-add">＋ 追加する</button>
+        <button id="btn-use" type="button" class="btn-use">− 使用する</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hist-head">
+        <h2 class="hist-title">履歴<span id="hist-count" class="hist-count">0件</span></h2>
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" data-filter="all">すべて</button>
+          <button type="button" class="filter-btn" data-filter="add">追加</button>
+          <button type="button" class="filter-btn" data-filter="use">使用</button>
+        </div>
+      </div>
+      <div id="hist-list"></div>
+    </div>
+  </div>
+
+  <div id="del-modal" class="modal-bg">
+    <div class="modal">
+      <h3>この履歴を削除しますか？</h3>
+      <p id="del-desc"></p>
+      <div class="modal-actions">
+        <button id="btn-del-cancel" type="button" class="btn-cancel">やめる</button>
+        <button id="btn-del-ok" type="button" class="btn-danger">削除して残高更新</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyTiABr587d3HDd0Bghw8D7V0RKk8JWf9i3RYWXik4s67eCpx50KhgiNqxR_Sgv-fVDFQ/exec';
+
+    const TOKEN_KEY = 'katamomi_token_v1';
+    const urlParams = new URLSearchParams(window.location.search);
+    let token = (urlParams.get('k') || '').trim();
+    if (token) {
+      try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
+    } else {
+      try { token = localStorage.getItem(TOKEN_KEY) || ''; } catch (e) {}
+    }
+
+    let filter = 'all';
+    let appData = { currentUser: '確認中...', balance: 0, totalAdded: 0, totalUsed: 0, history: [] };
+    let pendingDeleteId = null;
+    let pendingOps = 0;
+    let toastTimer = null;
+    let fxOverlayTimer = null;
+
+    function esc(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function nowFormatted() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function dotClassFor(name) {
+      if (name === 'おいちゃん') return 'dot-h';
+      if (name === 'のりこ') return 'dot-w';
+      return 'dot-o';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function updateSyncBadge() {
+      const el = document.getElementById('sync-badge');
+      el.classList.toggle('show', pendingOps > 0);
+    }
+
+    function recalcTotals() {
+      let added = 0, used = 0;
+      for (const item of appData.history) {
+        if (item.type === 'add') added += item.amount;
+        else used += item.amount;
+      }
+      appData.totalAdded = added;
+      appData.totalUsed = used;
+      appData.balance = added - used;
+    }
+
+    function pulseBalanceCard() {
+      const card = document.getElementById('ticket-card');
+      card.classList.add('pop');
+      setTimeout(() => card.classList.remove('pop'), 220);
+    }
+
+    function render() {
+      document.getElementById('current-user-label').textContent = appData.currentUser;
+      document.getElementById('user-dot').className = 'dot ' + dotClassFor(appData.currentUser);
+      document.getElementById('balance-value').textContent = appData.balance;
+      document.getElementById('total-added').textContent = appData.totalAdded;
+      document.getElementById('total-used').textContent = appData.totalUsed;
+
+      const badge = document.getElementById('balance-badge');
+      badge.textContent = appData.balance > 0 ? '利用可能' : '残高ゼロ';
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+
+      const filtered = appData.history.filter(it => filter === 'all' || it.type === filter);
+      document.getElementById('hist-count').textContent = `${filtered.length}件`;
+      const listEl = document.getElementById('hist-list');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">まだ履歴がありません</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const isAdd = item.type === 'add';
+        const pillCls = isAdd ? 'pill-add' : 'pill-use';
+        const pillText = (isAdd ? '追加 +' : '使用 -') + item.amount + '枚';
+        const memoHtml = item.memo ? `<p class="hist-memo">${esc(item.memo)}</p>` : '';
+        return `
+          <div class="hist-item">
+            <div style="min-width:0;flex:1;">
+              <div class="hist-top">
+                <span class="hist-actor"><span class="dot ${dotClassFor(item.actor)}"></span>${esc(item.actor)}</span>
+                <span class="${pillCls}">${pillText}</span>
+              </div>
+              ${memoHtml}
+              <p class="hist-time">${esc(item.timestamp)}</p>
+            </div>
+            <button type="button" class="del-btn" data-del-id="${esc(item.id)}">削除</button>
+          </div>`;
+      }).join('');
+    }
+
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    const particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function startParticleLoop() {
+      if (animId) return;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += p.gravity;
+          p.vx *= p.drag;
+          p.vy *= p.drag;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.life -= p.decay;
+          if (p.life <= 0 || p.y > canvas.height + 40) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'star') {
+            ctx.beginPath();
+            for (let s = 0; s < 5; s++) {
+              const a = (s * 4 * Math.PI) / 5 - Math.PI / 2;
+              const px = Math.cos(a) * p.w;
+              const py = Math.sin(a) * p.w;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
+          ctx.restore();
+        }
+        if (particles.length > 0) animId = requestAnimationFrame(step);
+        else { ctx.clearRect(0, 0, canvas.width, canvas.height); animId = null; }
+      }
+      animId = requestAnimationFrame(step);
+    }
+
+    function playJackpotEffect(amount) {
+      const w = window.innerWidth, h = window.innerHeight;
+      const colors = ['#ffd700', '#ffae00', '#ff4d6d', '#2ec4b6', '#ffffff', '#ff9f1c', '#a855f7'];
+      for (let i = 0; i < 140; i++) {
+        const fromLeft = i % 2 === 0;
+        const angle = fromLeft
+          ? (-Math.PI * 0.16 - Math.random() * Math.PI * 0.28)
+          : (-Math.PI * 0.84 + Math.random() * Math.PI * 0.28);
+        const speed = 12 + Math.random() * 14;
+        particles.push({
+          x: fromLeft ? -10 : w + 10,
+          y: h * (0.72 + Math.random() * 0.2),
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          gravity: 0.34, drag: 0.985,
+          w: 6 + Math.random() * 8, h: 4 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.32,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: i % 6 === 0 ? 'star' : 'rect',
+          life: 1.0 + Math.random() * 0.4, decay: 0.011 + Math.random() * 0.006
+        });
+      }
+      for (let j = 0; j < 40; j++) {
+        const ang = Math.random() * Math.PI * 2, spd = 4 + Math.random() * 9;
+        particles.push({
+          x: w / 2, y: h * 0.44,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2,
+          gravity: 0.18, drag: 0.96,
+          w: 7 + Math.random() * 6, h: 7 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.25,
+          color: j % 2 === 0 ? '#ffd700' : '#fff6b7', shape: 'star',
+          life: 1.0, decay: 0.018
+        });
+      }
+      startParticleLoop();
+      const overlay = document.getElementById('fx-overlay');
+      overlay.innerHTML = `<div class="jackpot-wrap"><div class="jackpot-rays"></div><div class="jackpot-badge"><div class="jackpot-sub">TICKET GET!</div><div class="jackpot-main">+${amount}枚</div></div></div>`;
+      if (fxOverlayTimer) clearTimeout(fxOverlayTimer);
+      fxOverlayTimer = setTimeout(() => { overlay.innerHTML = ''; }, 1600);
+    }
+
+    function playTearEffect(amount) {
+      const w = window.innerWidth, h = window.innerHeight;
+      const shredColors = ['#f08a6c', '#c85a3f', '#fff3ea', '#f7c5b4'];
+      for (let i = 0; i < 34; i++) {
+        particles.push({
+          x: w / 2 + (Math.random() - 0.5) * 14, y: h / 2 + (Math.random() - 0.5) * 110,
+          vx: (Math.random() - 0.5) * 8, vy: (Math.random() - 0.6) * 7,
+          gravity: 0.28, drag: 0.97,
+          w: 5 + Math.random() * 6, h: 3 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.35,
+          color: shredColors[Math.floor(Math.random() * shredColors.length)],
+          shape: 'rect', life: 1.0, decay: 0.022
+        });
+      }
+      startParticleLoop();
+      const overlay = document.getElementById('fx-overlay');
+      overlay.innerHTML = `
+        <div class="tear-stage">
+          <div class="tear-half tear-left"><div class="tear-title">肩揉みチケット</div><div class="tear-big">-${amount}枚</div></div>
+          <div class="tear-half tear-right"><div class="tear-title">COUPON</div><div class="tear-big">USED</div></div>
+          <div class="tear-flash"></div>
+          <div class="tear-stamp">使用済み</div>
+        </div>`;
+      if (fxOverlayTimer) clearTimeout(fxOverlayTimer);
+      fxOverlayTimer = setTimeout(() => { overlay.innerHTML = ''; }, 1100);
+    }
+
+    function playBoulderEffect() {
+      const w = window.innerWidth, h = window.innerHeight;
+      const overlay = document.getElementById('fx-overlay');
+      overlay.innerHTML = `
+        <div class="boulder-stage">
+          <div class="boulder-shockwave"></div>
+          <div class="boulder-sfx">ガーン!!</div>
+          <div class="boulder-rock">
+            <svg viewBox="0 0 220 176" width="220" height="176" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="32,148 10,104 26,48 74,16 144,14 192,42 212,96 194,148 140,164 74,162" fill="#52525b" stroke="#27272a" stroke-width="5" stroke-linejoin="round"/>
+              <polygon points="26,48 74,16 144,14 166,46 112,58 46,66" fill="#71717a"/>
+              <polygon points="166,46 192,42 212,96 194,148 156,134 164,84" fill="#3f3f46"/>
+              <polyline points="72,18 82,42 66,56" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+              <polyline points="178,108 156,118 164,136" fill="none" stroke="#27272a" stroke-width="3" stroke-linecap="round"/>
+              <text x="110" y="106" text-anchor="middle" fill="#ffffff" stroke="#18181b" stroke-width="5" paint-order="stroke" font-size="34" font-weight="900" letter-spacing="2">残高不足</text>
+            </svg>
+          </div>
+        </div>`;
+      setTimeout(() => {
+        const wrap = document.getElementById('app-screen');
+        if (wrap) {
+          wrap.classList.remove('impact-shake');
+          void wrap.offsetWidth;
+          wrap.classList.add('impact-shake');
+          setTimeout(() => wrap.classList.remove('impact-shake'), 380);
+        }
+        const rockColors = ['#71717a', '#52525b', '#a1a1aa', '#d6ccc2', '#3f3f46'];
+        for (let i = 0; i < 42; i++) {
+          const dir = i % 2 === 0 ? 1 : -1;
+          particles.push({
+            x: w / 2 + (Math.random() - 0.5) * 140, y: h / 2 + 56 + (Math.random() - 0.5) * 16,
+            vx: dir * (3 + Math.random() * 9), vy: -(2 + Math.random() * 8),
+            gravity: 0.42, drag: 0.96,
+            w: 6 + Math.random() * 8, h: 5 + Math.random() * 7,
+            rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.4,
+            color: rockColors[Math.floor(Math.random() * rockColors.length)],
+            shape: 'rect', life: 1.0, decay: 0.024
+          });
+        }
+        startParticleLoop();
+      }, 230);
+      if (fxOverlayTimer) clearTimeout(fxOverlayTimer);
+      fxOverlayTimer = setTimeout(() => { overlay.innerHTML = ''; }, 1400);
+    }
+
+    async function fetchState(showUpdatedToast = false) {
+      if (!token) {
+        document.getElementById('denied-screen').classList.remove('hidden');
+        return;
+      }
+      pendingOps++;
+      updateSyncBadge();
+      try {
+        const res = await fetch(`${API_URL}?token=${encodeURIComponent(token)}`);
+        const json = await res.json();
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        if (!json.ok) {
+          if (json.error === 'UNAUTHORIZED') {
+            document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('denied-screen').classList.remove('hidden');
+          } else {
+            showToast('読み込みに失敗しました');
+          }
+          return;
+        }
+        document.getElementById('denied-screen').classList.add('hidden');
+        document.getElementById('app-screen').classList.remove('hidden');
+        if (pendingOps === 0) {
+          appData = json.data;
+          render();
+        }
+        if (showUpdatedToast) showToast('最新の状態に更新しました');
+      } catch (e) {
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        showToast('通信エラーが発生しました');
+      }
+    }
+
+    async function postApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({ token }, payload))
+      });
+      return await res.json();
+    }
+
+    async function submitRecord(type) {
+      const amtEl = document.getElementById('amount-input');
+      const memoEl = document.getElementById('memo-input');
+      let amount = parseInt(amtEl.value, 10);
+      if (isNaN(amount) || amount < 1) amount = 1;
+      if (amount > 999) amount = 999;
+      const memo = memoEl.value.trim();
+
+      if (type === 'use' && amount > appData.balance) {
+        playBoulderEffect();
+        showToast(`残高不足です（現在の残高：${appData.balance}枚）`);
+        return;
+      }
+
+      const tempId = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      appData.history.unshift({
+        id: tempId, timestamp: nowFormatted(), actor: appData.currentUser,
+        type, amount, delta: type === 'add' ? amount : -amount, memo
+      });
+      recalcTotals();
+      memoEl.value = '';
+      amtEl.value = '1';
+      updateQuick(1);
+      render();
+      pulseBalanceCard();
+
+      if (type === 'add') playJackpotEffect(amount);
+      else playTearEffect(amount);
+
+      pendingOps++;
+      updateSyncBadge();
+      try {
+        const json = await postApi({ action: 'add', id: tempId, type, amount, memo });
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        if (!json.ok) {
+          appData.history = appData.history.filter(h => h.id !== tempId);
+          if (json.data) appData = json.data;
+          else recalcTotals();
+          render();
+          if (json.error === 'INSUFFICIENT_BALANCE') {
+            playBoulderEffect();
+            showToast('残高不足のため取り消されました');
+          } else {
+            showToast('保存に失敗したため元に戻しました');
+          }
+          return;
+        }
+        if (pendingOps === 0) {
+          appData = json.data;
+          render();
+        }
+      } catch (e) {
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        appData.history = appData.history.filter(h => h.id !== tempId);
+        recalcTotals();
+        render();
+        showToast('通信エラーのため元に戻しました');
+      }
+    }
+
+    function updateQuick(val) {
+      document.querySelectorAll('.quick-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.amt, 10) === val);
+      });
+    }
+
+    document.getElementById('btn-refresh').addEventListener('click', () => fetchState(true));
+    document.getElementById('btn-dec').addEventListener('click', () => {
+      const el = document.getElementById('amount-input');
+      const n = Math.max(1, (parseInt(el.value, 10) || 1) - 1);
+      el.value = String(n); updateQuick(n);
+    });
+    document.getElementById('btn-inc').addEventListener('click', () => {
+      const el = document.getElementById('amount-input');
+      const n = Math.min(999, (parseInt(el.value, 10) || 1) + 1);
+      el.value = String(n); updateQuick(n);
+    });
+    document.getElementById('amount-input').addEventListener('input', e => updateQuick(parseInt(e.target.value, 10)));
+    document.querySelectorAll('.quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = parseInt(btn.dataset.amt, 10);
+        document.getElementById('amount-input').value = String(v);
+        updateQuick(v);
+      });
+    });
+
+    document.getElementById('btn-add').addEventListener('click', () => submitRecord('add'));
+    document.getElementById('btn-use').addEventListener('click', () => submitRecord('use'));
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => { filter = btn.dataset.filter; render(); });
+    });
+
+    document.getElementById('hist-list').addEventListener('click', e => {
+      const btn = e.target.closest('.del-btn');
+      if (!btn) return;
+      const target = appData.history.find(h => h.id === btn.dataset.delId);
+      if (!target) return;
+      pendingDeleteId = target.id;
+      document.getElementById('del-desc').textContent =
+        `${target.timestamp} の「${target.actor}が ${target.amount}枚 ${target.type === 'add' ? '追加' : '使用'}」を削除します。残高も自動で再計算されます。`;
+      document.getElementById('del-modal').classList.add('show');
+    });
+
+    document.getElementById('btn-del-cancel').addEventListener('click', () => {
+      pendingDeleteId = null;
+      document.getElementById('del-modal').classList.remove('show');
+    });
+    document.getElementById('btn-del-ok').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      const targetId = pendingDeleteId;
+      pendingDeleteId = null;
+      document.getElementById('del-modal').classList.remove('show');
+
+      const idx = appData.history.findIndex(h => h.id === targetId);
+      const removedItem = idx !== -1 ? appData.history.splice(idx, 1)[0] : null;
+      recalcTotals();
+      render();
+      pulseBalanceCard();
+      showToast('履歴を削除し、残高を更新しました');
+
+      pendingOps++;
+      updateSyncBadge();
+      try {
+        const json = await postApi({ action: 'delete', id: targetId });
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        if (!json.ok) {
+          if (removedItem && idx !== -1) appData.history.splice(idx, 0, removedItem);
+          recalcTotals(); render();
+          showToast('削除の同期に失敗したため元に戻しました');
+          return;
+        }
+        if (pendingOps === 0) {
+          appData = json.data;
+          render();
+        }
+      } catch (e) {
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        if (removedItem && idx !== -1) appData.history.splice(idx, 0, removedItem);
+        recalcTotals(); render();
+        showToast('削除の同期に失敗したため元に戻しました');
+      }
+    });
+
+    fetchState();
+  </script>
+</body>
+</html>
