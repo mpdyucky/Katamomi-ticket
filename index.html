@@ -504,9 +504,21 @@
       }).join('');
     }
 
+    const catImgLeft = new Image();
+    catImgLeft.src = './cat-left.webp';
+    const catImgRight = new Image();
+    catImgRight.src = './cat-right.webp';
+
+    const CAT_FX_COUNT_KEY = 'katamomi_add_fx_count_v1';
+    let addFxCount = 0;
+    try {
+      addFxCount = parseInt(localStorage.getItem(CAT_FX_COUNT_KEY) || '0', 10) || 0;
+    } catch (e) {}
+
     const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
     const particles = [];
+    const catSprites = [];
     let animId = null;
 
     function resizeCanvas() {
@@ -515,6 +527,38 @@
     }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
+
+    function launchCatsFromCrackers() {
+      const w = window.innerWidth, h = window.innerHeight;
+      const baseSize = Math.min(220, Math.max(145, Math.round(w * 0.36)));
+      const specs = [
+        { fromLeft: true,  delay: 0, peakFrac: 0.20, travelFrac: 0.86, sizeMult: 1.08, spin: 0.010 },
+        { fromLeft: false, delay: 0, peakFrac: 0.22, travelFrac: 0.86, sizeMult: 1.08, spin: -0.010 }
+      ];
+      for (const s of specs) {
+        const startY = h * (0.78 + Math.random() * 0.12);
+        const targetPeakY = h * (s.peakFrac + (Math.random() - 0.5) * 0.05);
+        const gravity = 0.38;
+        const vy = -Math.sqrt(2 * gravity * Math.max(120, startY - targetPeakY));
+        const flightFrames = (2 * Math.abs(vy)) / gravity;
+        const vxMag = (w * s.travelFrac) / Math.max(45, flightFrames);
+        const vx = s.fromLeft ? vxMag : -vxMag;
+        catSprites.push({
+          img: s.fromLeft ? catImgLeft : catImgRight,
+          x: s.fromLeft ? -36 : w + 36,
+          y: startY,
+          vx,
+          vy,
+          gravity,
+          drag: 0.994,
+          size: baseSize * s.sizeMult,
+          rot: s.fromLeft ? -0.18 : 0.18,
+          vrot: s.spin,
+          scale: 0.35,
+          delay: s.delay
+        });
+      }
+    }
 
     function startParticleLoop() {
       if (animId) return;
@@ -554,13 +598,47 @@
           }
           ctx.restore();
         }
-        if (particles.length > 0) animId = requestAnimationFrame(step);
+        for (let j = catSprites.length - 1; j >= 0; j--) {
+          const c = catSprites[j];
+          if (c.delay > 0) {
+            c.delay -= 1;
+            continue;
+          }
+          c.vy += c.gravity;
+          c.vx *= c.drag;
+          c.vy *= c.drag;
+          c.x += c.vx;
+          c.y += c.vy;
+          c.rot += c.vrot;
+          if (c.scale < 1) {
+            c.scale = Math.min(1, c.scale + 0.08);
+          }
+          if (c.y > canvas.height + c.size || c.x < -c.size * 1.6 || c.x > canvas.width + c.size * 1.6) {
+            catSprites.splice(j, 1);
+            continue;
+          }
+          if (c.img && c.img.complete && c.img.naturalWidth > 0) {
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.rot);
+            ctx.scale(c.scale, c.scale);
+            ctx.shadowColor = 'rgba(44, 36, 32, 0.22)';
+            ctx.shadowBlur = 14;
+            ctx.shadowOffsetY = 8;
+            ctx.drawImage(c.img, -c.size / 2, -c.size / 2, c.size, c.size);
+            ctx.restore();
+          }
+        }
+        if (particles.length > 0 || catSprites.length > 0) animId = requestAnimationFrame(step);
         else { ctx.clearRect(0, 0, canvas.width, canvas.height); animId = null; }
       }
       animId = requestAnimationFrame(step);
     }
 
     function playJackpotEffect(amount) {
+      addFxCount += 1;
+      try { localStorage.setItem(CAT_FX_COUNT_KEY, String(addFxCount)); } catch (e) {}
+      if (addFxCount % 2 === 0) launchCatsFromCrackers();
       const w = window.innerWidth, h = window.innerHeight;
       const colors = ['#ffd700', '#ffae00', '#ff4d6d', '#2ec4b6', '#ffffff', '#ff9f1c', '#a855f7'];
       for (let i = 0; i < 140; i++) {
