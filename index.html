@@ -299,6 +299,179 @@
       75%  { opacity: 1; transform: scale(1) translateY(-2px); }
       100% { opacity: 0; transform: scale(0.85) translateY(-8px); }
     }
+
+    /* === Vertical-split Tama-pose ticket variation === */
+    .vtear-stage {
+      position: relative;
+      width: 164px;
+      height: 216px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: vStageFadeOut 2.08s ease-out forwards;
+    }
+    .vtear-shaker {
+      position: relative;
+      width: 164px;
+      height: 216px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      animation: vTicketStrain 0.72s cubic-bezier(0.25, 0.8, 0.35, 1) forwards;
+    }
+    .vtear-half {
+      position: absolute;
+      left: 0;
+      width: 164px;
+      height: 108px;
+      z-index: 4;
+      background: linear-gradient(135deg, #f08a6c 0%, #c85a3f 100%);
+      color: #fff;
+      box-shadow: 0 14px 28px rgba(44, 36, 32, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      will-change: transform;
+    }
+    .vtear-top {
+      top: 0;
+      border-radius: 18px 18px 0 0;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.78);
+      transform-origin: bottom center;
+      animation: vPopTop 1.36s cubic-bezier(0.18, 0.9, 0.28, 1) 0.72s forwards;
+    }
+    .vtear-bottom {
+      bottom: 0;
+      border-radius: 0 0 18px 18px;
+      border-top: 2px dashed rgba(255, 255, 255, 0.78);
+      transform-origin: top center;
+      animation: vPopBottom 1.36s cubic-bezier(0.18, 0.9, 0.28, 1) 0.72s forwards;
+    }
+    .vtear-seam-flash {
+      position: absolute;
+      left: -14px;
+      right: -14px;
+      top: 50%;
+      height: 6px;
+      margin-top: -3px;
+      z-index: 5;
+      background: #fff;
+      border-radius: 4px;
+      box-shadow: 0 0 18px #fff, 0 0 8px #ffd166;
+      opacity: 0;
+      animation: vSeamFlash 0.38s ease-out 0.69s forwards;
+    }
+    .tama-cat-wrap {
+      position: absolute;
+      z-index: 3;
+      width: 118px;
+      height: 134px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: 50% 96%;
+      will-change: transform, opacity;
+      animation: tamaCatPop 1.36s cubic-bezier(0.18, 0.9, 0.28, 1) 0.71s forwards;
+    }
+    .tama-cat-img {
+      display: block;
+      width: 118px;
+      height: 134px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(44, 36, 32, 0.20));
+    }
+    .tama-burst-svg {
+      position: absolute;
+      z-index: 2;
+      width: 228px;
+      height: 180px;
+      pointer-events: none;
+      opacity: 0;
+      animation: tamaBurstPop 0.70s ease-out 0.72s forwards;
+    }
+    .vtear-stamp {
+      position: absolute;
+      top: -102px;
+      z-index: 6;
+      border: 3px solid #c85a3f;
+      color: #c85a3f;
+      background: rgba(255, 250, 245, 0.96);
+      padding: 5px 15px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      transform: rotate(-7deg) scale(0.5);
+      opacity: 0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      animation: vStampPop 1.25s ease-out 0.80s forwards;
+    }
+
+    @keyframes vTicketStrain {
+      0%   { opacity: 0; transform: scale(0.68) rotate(0deg); }
+      18%  { opacity: 1; transform: scale(1.03, 0.98) rotate(0deg); }
+      28%  { opacity: 1; transform: scale(1, 1) rotate(0deg); }
+      38%  { opacity: 1; transform: translate(-2px, 1px) scale(1.03, 0.96) rotate(-1.5deg); }
+      48%  { opacity: 1; transform: translate(3px, 2px) scale(1.05, 0.94) rotate(1.8deg); }
+      58%  { opacity: 1; transform: translate(-4px, 2px) scale(1.06, 0.92) rotate(-2.2deg); }
+      68%  { opacity: 1; transform: translate(4px, 3px) scale(1.08, 0.90) rotate(2.5deg); }
+      78%  { opacity: 1; transform: translate(-5px, 3px) scale(1.10, 0.88) rotate(-2.8deg); }
+      88%  { opacity: 1; transform: translate(5px, 4px) scale(1.12, 0.86) rotate(2.8deg); }
+      95%  { opacity: 1; transform: translate(0, 5px) scale(1.14, 0.84) rotate(0deg); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+    }
+    @keyframes vPopTop {
+      0%   { transform: translateY(0) rotate(0deg); }
+      16%  { transform: translateY(-74px) rotate(-2deg); }
+      28%  { transform: translateY(-62px) rotate(0deg); }
+      44%  { transform: translateY(-65px) rotate(-1deg); }
+      60%  { transform: translateY(-62px) rotate(1deg); }
+      76%  { transform: translateY(-65px) rotate(0deg); }
+      100% { transform: translateY(-62px) rotate(0deg); }
+    }
+    @keyframes vPopBottom {
+      0%   { transform: translateY(0); }
+      16%  { transform: translateY(68px); }
+      28%  { transform: translateY(62px); }
+      100% { transform: translateY(62px); }
+    }
+    @keyframes tamaCatPop {
+      0%   { opacity: 0; transform: translateY(34px) scale(0.86, 0.42); }
+      6%   { opacity: 1; transform: translateY(20px) scale(0.92, 0.65); }
+      18%  { opacity: 1; transform: translateY(-6px) scale(0.95, 1.08); }
+      29%  { opacity: 1; transform: translateY(0px) scale(1.03, 0.98); }
+      44%  { opacity: 1; transform: translateY(-3px) scale(1, 1.02); }
+      60%  { opacity: 1; transform: translateY(0px) scale(1.02, 0.99); }
+      76%  { opacity: 1; transform: translateY(-3px) scale(1, 1.02); }
+      100% { opacity: 1; transform: translateY(0px) scale(1, 1); }
+    }
+    @keyframes vSeamFlash {
+      0%   { opacity: 0; transform: scaleX(0.25); }
+      30%  { opacity: 1; transform: scaleX(1.12); }
+      100% { opacity: 0; transform: scaleX(1.3); }
+    }
+    @keyframes tamaBurstPop {
+      0%   { opacity: 0; transform: scale(0.5); }
+      25%  { opacity: 0.95; transform: scale(1.08); }
+      75%  { opacity: 0.85; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(1.14); }
+    }
+    @keyframes vStampPop {
+      0%   { opacity: 0; transform: rotate(-12deg) scale(1.35); }
+      22%  { opacity: 1; transform: rotate(-7deg) scale(1); }
+      85%  { opacity: 1; transform: rotate(-7deg) scale(1); }
+      100% { opacity: 0; transform: rotate(-7deg) scale(0.94); }
+    }
+    @keyframes vStageFadeOut {
+      0%, 84% { opacity: 1; transform: scale(1); }
+      100%    { opacity: 0; transform: scale(0.95); }
+    }
     .tear-flash {
       position: absolute; width: 6px; height: 140px; background: #fff;
       box-shadow: 0 0 18px #fff; border-radius: 4px; animation: flashLine 0.45s ease-out forwards;
@@ -593,6 +766,15 @@
     const USER_CAT_SRC = './cat-hidden.webp';
     const userCatPre = new Image();
     userCatPre.src = USER_CAT_SRC;
+    const TAMA_CAT_SRC = './cat-tama.webp';
+    const tamaCatPre = new Image();
+    tamaCatPre.src = TAMA_CAT_SRC;
+
+    const TEAR_FX_COUNT_KEY = 'katamomi_tear_fx_count_v1';
+    let tearFxCount = 0;
+    try {
+      tearFxCount = parseInt(localStorage.getItem(TEAR_FX_COUNT_KEY) || '0', 10) || 0;
+    } catch (e) {}
 
     const CAT_FX_COUNT_KEY = 'katamomi_add_fx_count_v1';
     let addFxCount = 0;
@@ -768,8 +950,93 @@
     }
 
     let fleeDustTimer = null;
+    let tearFxTimers = [];
+
+    function clearTearFxTimers() {
+      if (fleeDustTimer) {
+        clearTimeout(fleeDustTimer);
+        fleeDustTimer = null;
+      }
+      tearFxTimers.forEach(t => clearTimeout(t));
+      tearFxTimers = [];
+    }
 
     function playTearEffect(amount) {
+      clearTearFxTimers();
+      const useVerticalTama = (tearFxCount % 2 === 0);
+      tearFxCount += 1;
+      try {
+        localStorage.setItem(TEAR_FX_COUNT_KEY, String(tearFxCount));
+      } catch (e) {}
+      if (useVerticalTama) {
+        playVerticalTamaTearEffect(amount);
+      } else {
+        playHorizontalFleeTearEffect(amount);
+      }
+    }
+
+    function playVerticalTamaTearEffect(amount) {
+      const w = window.innerWidth, h = window.innerHeight;
+      const overlay = document.getElementById('fx-overlay');
+      overlay.innerHTML = `
+        <div class="vtear-stage">
+          <div class="vtear-shaker">
+            <svg class="tama-burst-svg" viewBox="0 0 228 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <line x1="22" y1="90" x2="4" y2="90" stroke="#c85a3f" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="28" y1="62" x2="10" y2="50" stroke="#f08a6c" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="28" y1="118" x2="10" y2="130" stroke="#f08a6c" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="206" y1="90" x2="224" y2="90" stroke="#c85a3f" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="200" y1="62" x2="218" y2="50" stroke="#f08a6c" stroke-width="3.2" stroke-linecap="round"/>
+              <line x1="200" y1="118" x2="218" y2="130" stroke="#f08a6c" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+            <div class="tama-cat-wrap">
+              <img class="tama-cat-img" src="${TAMA_CAT_SRC}" alt="">
+            </div>
+            <div class="vtear-half vtear-top">
+              <div class="tear-title">肩揉みチケット</div>
+              <div class="tear-big">-${amount}枚</div>
+            </div>
+            <div class="vtear-half vtear-bottom">
+              <div class="tear-title">COUPON</div>
+              <div class="tear-big">USED</div>
+            </div>
+            <div class="vtear-seam-flash"></div>
+            <div class="vtear-stamp">使用済み</div>
+          </div>
+        </div>`;
+
+      tearFxTimers.push(setTimeout(() => {
+        const shredColors = ['#f08a6c', '#c85a3f', '#fff3ea', '#ffd166', '#f7c5b4'];
+        for (let i = 0; i < 36; i++) {
+          const side = (i % 2 === 0) ? 1 : -1;
+          particles.push({
+            x: w / 2 + (Math.random() - 0.5) * 140,
+            y: h / 2 + (Math.random() - 0.5) * 14,
+            vx: side * (2.5 + Math.random() * 6.5),
+            vy: (Math.random() - 0.55) * 7.5,
+            gravity: 0.24,
+            drag: 0.96,
+            w: 5 + Math.random() * 6,
+            h: 3 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.35,
+            color: shredColors[i % shredColors.length],
+            shape: (i % 5 === 0) ? 'circle' : 'rect',
+            life: 1.0,
+            decay: 0.022
+          });
+        }
+        startParticleLoop();
+      }, 720));
+
+      if (fxOverlayTimer) clearTimeout(fxOverlayTimer);
+      fxOverlayTimer = setTimeout(() => {
+        clearTearFxTimers();
+        overlay.innerHTML = '';
+      }, 2120);
+    }
+
+    function playHorizontalFleeTearEffect(amount) {
       const w = window.innerWidth, h = window.innerHeight;
       const shredColors = ['#f08a6c', '#c85a3f', '#fff3ea', '#f7c5b4'];
       for (let i = 0; i < 34; i++) {
