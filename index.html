@@ -194,7 +194,7 @@
 
     .tear-stage { position: relative; width: 270px; height: 124px; display: flex; align-items: center; justify-content: center; }
     .tear-half {
-      position: absolute; top: 0; width: 135px; height: 124px;
+      position: absolute; top: 0; z-index: 4; width: 135px; height: 124px;
       background: linear-gradient(135deg, #f08a6c 0%, #c85a3f 100%);
       color: #fff; box-shadow: 0 14px 28px rgba(44,36,32,0.28);
       display: flex; flex-direction: column; justify-content: center; overflow: hidden;
@@ -212,10 +212,92 @@
     .tear-title { font-size: 12px; font-weight: 800; opacity: 0.9; }
     .tear-big { font-size: 24px; font-weight: 900; margin-top: 2px; white-space: nowrap; }
     .tear-stamp {
-      position: absolute; z-index: 5; border: 3px solid #c85a3f; color: #c85a3f;
-      background: rgba(255, 250, 245, 0.95); padding: 6px 16px; border-radius: 10px;
-      font-size: 18px; font-weight: 900; letter-spacing: 2px; transform: rotate(-10deg);
-      box-shadow: 0 6px 18px rgba(0,0,0,0.16); animation: stampPop 1.05s ease-out forwards;
+      position: absolute; top: -44px; z-index: 6; border: 3px solid #c85a3f; color: #c85a3f;
+      background: rgba(255, 250, 245, 0.96); padding: 5px 15px; border-radius: 10px;
+      font-size: 16px; font-weight: 900; letter-spacing: 2px; transform: rotate(-8deg);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.16); animation: stampPop 1.35s ease-out forwards;
+    }
+    .tear-flash { z-index: 5; }
+
+    /* Original hand-drawn cat hidden completely inside the 270x124 ticket, revealed on rip, then scrambling away */
+    .hidden-cat-anchor {
+      position: absolute;
+      z-index: 2;
+      width: 104px;
+      height: 85px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .hidden-cat-runner {
+      position: relative;
+      width: 104px;
+      height: 85px;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: userCatActRight 1.62s linear 0.16s forwards;
+    }
+    .hidden-cat-anchor.flee-left .hidden-cat-runner {
+      animation: userCatActLeft 1.62s linear 0.16s forwards;
+    }
+    .hidden-cat-img {
+      display: block;
+      width: 104px;
+      height: 85px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(44, 36, 32, 0.18));
+    }
+    .startle-mark {
+      position: absolute;
+      top: -22px;
+      right: 12px;
+      width: 44px;
+      height: 24px;
+      opacity: 0;
+      animation: startleMarkPop 0.50s ease-out 0.34s forwards;
+    }
+    @keyframes userCatActRight {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.95); }
+      2%   { opacity: 1; transform: translate(0, 0) scale(1); }
+      11%  { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+      16%  { opacity: 1; transform: translate(0, -18px) scale(0.90, 1.15) rotate(-5deg); }
+      22%  { opacity: 1; transform: translate(0, 3px) scale(1.10, 0.90) rotate(3deg); }
+      26%  { opacity: 1; transform: translate(-2px, -2px) scale(1, 1) rotate(-2deg); }
+      30%  { opacity: 1; transform: translate(2px, 0) scale(1, 1) rotate(2deg); }
+      34%  { opacity: 1; transform: translate(-2px, -1px) scale(1, 1) rotate(-2deg); }
+      39%  { opacity: 1; transform: translate(0, 2px) scale(1.12, 0.86) rotate(-4deg); }
+      46%  { opacity: 1; transform: translate(22px, -10px) scale(1.04, 0.96) rotate(9deg); }
+      54%  { opacity: 1; transform: translate(68px, 4px) scale(1.06, 0.92) rotate(-8deg); }
+      62%  { opacity: 1; transform: translate(128px, -11px) scale(1.04, 0.96) rotate(10deg); }
+      70%  { opacity: 1; transform: translate(198px, 4px) scale(1.06, 0.92) rotate(-9deg); }
+      78%  { opacity: 1; transform: translate(276px, -10px) scale(1.02, 0.98) rotate(10deg); }
+      88%  { opacity: 1; transform: translate(375px, 3px) scale(1, 0.95) rotate(-8deg); }
+      100% { opacity: 0; transform: translate(490px, -6px) scale(0.95, 0.95) rotate(8deg); }
+    }
+    @keyframes userCatActLeft {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.95); }
+      2%   { opacity: 1; transform: translate(0, 0) scale(1); }
+      11%  { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+      16%  { opacity: 1; transform: translate(0, -18px) scale(0.90, 1.15) rotate(-5deg); }
+      22%  { opacity: 1; transform: translate(0, 3px) scale(1.10, 0.90) rotate(3deg); }
+      26%  { opacity: 1; transform: translate(-2px, -2px) scale(1, 1) rotate(-2deg); }
+      30%  { opacity: 1; transform: translate(2px, 0) scale(1, 1) rotate(2deg); }
+      34%  { opacity: 1; transform: translate(-2px, -1px) scale(1, 1) rotate(-2deg); }
+      39%  { opacity: 1; transform: translate(0, 2px) scale(-1.12, 0.86) rotate(-4deg); }
+      46%  { opacity: 1; transform: translate(-22px, -10px) scale(-1.04, 0.96) rotate(9deg); }
+      54%  { opacity: 1; transform: translate(-68px, 4px) scale(-1.06, 0.92) rotate(-8deg); }
+      62%  { opacity: 1; transform: translate(-128px, -11px) scale(-1.04, 0.96) rotate(10deg); }
+      70%  { opacity: 1; transform: translate(-198px, 4px) scale(-1.06, 0.92) rotate(-9deg); }
+      78%  { opacity: 1; transform: translate(-276px, -10px) scale(-1.02, 0.98) rotate(10deg); }
+      88%  { opacity: 1; transform: translate(-375px, 3px) scale(-1, 0.95) rotate(-8deg); }
+      100% { opacity: 0; transform: translate(-490px, -6px) scale(-0.95, 0.95) rotate(8deg); }
+    }
+    @keyframes startleMarkPop {
+      0%   { opacity: 0; transform: scale(0.3) translateY(8px); }
+      25%  { opacity: 1; transform: scale(1.15) translateY(-2px); }
+      75%  { opacity: 1; transform: scale(1) translateY(-2px); }
+      100% { opacity: 0; transform: scale(0.85) translateY(-8px); }
     }
     .tear-flash {
       position: absolute; width: 6px; height: 140px; background: #fff;
@@ -508,6 +590,9 @@
     catImgLeft.src = './cat-left.webp';
     const catImgRight = new Image();
     catImgRight.src = './cat-right.webp';
+    const USER_CAT_SRC = './cat-hidden.webp';
+    const userCatPre = new Image();
+    userCatPre.src = USER_CAT_SRC;
 
     const CAT_FX_COUNT_KEY = 'katamomi_add_fx_count_v1';
     let addFxCount = 0;
@@ -592,6 +677,10 @@
               else ctx.lineTo(px, py);
             }
             ctx.closePath();
+            ctx.fill();
+          } else if (p.shape === 'puff') {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.w, 0, Math.PI * 2);
             ctx.fill();
           } else {
             ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
@@ -678,6 +767,8 @@
       fxOverlayTimer = setTimeout(() => { overlay.innerHTML = ''; }, 1600);
     }
 
+    let fleeDustTimer = null;
+
     function playTearEffect(amount) {
       const w = window.innerWidth, h = window.innerHeight;
       const shredColors = ['#f08a6c', '#c85a3f', '#fff3ea', '#f7c5b4'];
@@ -693,16 +784,54 @@
         });
       }
       startParticleLoop();
+
+      const fleeLeft = Math.random() < 0.5;
+      const dir = fleeLeft ? -1 : 1;
       const overlay = document.getElementById('fx-overlay');
       overlay.innerHTML = `
         <div class="tear-stage">
+          <div class="hidden-cat-anchor ${fleeLeft ? 'flee-left' : ''}">
+            <div class="hidden-cat-runner">
+              <svg class="startle-mark" viewBox="0 0 44 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <line x1="12" y1="20" x2="6" y2="7" stroke="#231f1e" stroke-width="3" stroke-linecap="round"/>
+                <line x1="22" y1="19" x2="22" y2="4" stroke="#231f1e" stroke-width="3" stroke-linecap="round"/>
+                <line x1="32" y1="20" x2="38" y2="7" stroke="#231f1e" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <img class="hidden-cat-img" src="${USER_CAT_SRC}" alt="">
+            </div>
+          </div>
           <div class="tear-half tear-left"><div class="tear-title">肩揉みチケット</div><div class="tear-big">-${amount}枚</div></div>
           <div class="tear-half tear-right"><div class="tear-title">COUPON</div><div class="tear-big">USED</div></div>
           <div class="tear-flash"></div>
           <div class="tear-stamp">使用済み</div>
         </div>`;
+
+      if (fleeDustTimer) clearTimeout(fleeDustTimer);
+      fleeDustTimer = setTimeout(() => {
+        const dustColors = ['#e7dad0', '#d8c5b6', '#f2e8df'];
+        for (let d = 0; d < 14; d++) {
+          particles.push({
+            x: w / 2 - dir * (16 + Math.random() * 22),
+            y: h / 2 + 26 + (Math.random() - 0.5) * 14,
+            vx: -dir * (2.5 + Math.random() * 5.2),
+            vy: -(1.0 + Math.random() * 2.8),
+            gravity: 0.08,
+            drag: 0.94,
+            w: 4 + Math.random() * 6,
+            h: 4 + Math.random() * 6,
+            rot: 0,
+            vrot: 0,
+            color: dustColors[d % dustColors.length],
+            shape: 'puff',
+            life: 0.85,
+            decay: 0.026 + Math.random() * 0.01
+          });
+        }
+        startParticleLoop();
+      }, 820);
+
       if (fxOverlayTimer) clearTimeout(fxOverlayTimer);
-      fxOverlayTimer = setTimeout(() => { overlay.innerHTML = ''; }, 1100);
+      fxOverlayTimer = setTimeout(() => { overlay.innerHTML = ''; }, 1850);
     }
 
     function playBoulderEffect() {
