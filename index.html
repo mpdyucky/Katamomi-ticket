@@ -336,19 +336,52 @@
       height: 62px;
     }
     .hidden-cat-anchor.animal-musasabi {
-      width: 104px;
-      height: 99px;
+      width: 108px;
+      height: 97px;
     }
     .hidden-cat-anchor.animal-musasabi .hidden-cat-runner,
     .hidden-cat-anchor.animal-musasabi .hidden-cat-img {
-      width: 104px;
-      height: 99px;
+      width: 108px;
+      height: 97px;
+    }
+    .hidden-cat-anchor.animal-musasabi.musasabi-mid {
+      width: 116px;
+      height: 64px;
+    }
+    .hidden-cat-anchor.animal-musasabi.musasabi-mid .hidden-cat-runner,
+    .hidden-cat-anchor.animal-musasabi.musasabi-mid .hidden-cat-img {
+      width: 116px;
+      height: 64px;
+    }
+    .hidden-cat-anchor.animal-musasabi.musasabi-low {
+      width: 114px;
+      height: 88px;
+    }
+    .hidden-cat-anchor.animal-musasabi.musasabi-low .hidden-cat-runner,
+    .hidden-cat-anchor.animal-musasabi.musasabi-low .hidden-cat-img {
+      width: 114px;
+      height: 88px;
     }
     .hidden-cat-anchor.animal-musasabi .hidden-cat-runner {
-      animation: musasabiGlideRight 2.20s cubic-bezier(0.22, 0.72, 0.32, 1) 0.16s forwards;
+      animation: musasabiGlideRight 2.20s ease-out 0.16s forwards;
     }
     .hidden-cat-anchor.animal-musasabi.flee-left .hidden-cat-runner {
-      animation: musasabiGlideLeft 2.20s cubic-bezier(0.22, 0.72, 0.32, 1) 0.16s forwards;
+      animation: musasabiGlideLeft 2.20s ease-out 0.16s forwards;
+    }
+    .hidden-cat-anchor.animal-musasabi.musasabi-mid .hidden-cat-runner {
+      animation: musasabiMidRight 2.20s ease-out 0.16s forwards;
+    }
+    .hidden-cat-anchor.animal-musasabi.musasabi-mid.flee-left .hidden-cat-runner {
+      animation: musasabiMidLeft 2.20s ease-out 0.16s forwards;
+    }
+    .hidden-cat-anchor.animal-musasabi.musasabi-low .hidden-cat-runner {
+      animation: musasabiLowRight 2.20s ease-out 0.16s forwards;
+    }
+    .hidden-cat-anchor.animal-musasabi.musasabi-low.flee-left .hidden-cat-runner {
+      animation: musasabiLowLeft 2.20s ease-out 0.16s forwards;
+    }
+    .hidden-cat-anchor.animal-musasabi .hidden-cat-img {
+      animation: musasabiGliderFloat 2.20s ease-in-out 0.16s forwards;
     }
     .hidden-cat-anchor.animal-beaver .hidden-cat-runner {
       animation: beaverActRight 2.90s linear 0.16s forwards;
@@ -413,21 +446,23 @@
       93%  { opacity: 1; transform: translate(-385px, 3px) scale(-1, 0.95) rotate(-8deg); }
       100% { opacity: 0; transform: translate(-490px, -6px) scale(-0.95, 0.95) rotate(8deg); }
     }
+    @keyframes musasabiGliderFloat {
+      0%, 52% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      72%     { transform: translateY(-8px) rotate(-2.5deg); opacity: 1; }
+      90%     { transform: translateY(2px) rotate(1.5deg); opacity: 0.9; }
+      100%    { transform: translateY(-2px) rotate(0deg); opacity: 0; }
+    }
     @keyframes musasabiGlideRight {
-      0%   { opacity: 0; transform: translate(0, 0) scale(0.92) rotate(0deg); }
-      2%   { opacity: 1; transform: translate(0, 0) scale(0.98) rotate(0deg); }
-      8%   { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
-      13%  { opacity: 1; transform: translate(0, -14px) scale(0.94, 1.12) rotate(-4deg); }
-      19%  { opacity: 1; transform: translate(0, 2px) scale(1.08, 0.92) rotate(3deg); }
-      28%  { opacity: 1; transform: translate(-2px, 0) scale(1.01, 0.99) rotate(-2deg); }
-      38%  { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
-      46%  { opacity: 1; transform: translate(-2px, 2px) scale(1.04, 0.95) rotate(-3deg); }
-      52%  { opacity: 1; transform: translate(-6px, 8px) scale(1.10, 0.88) rotate(-6deg); }
-      62%  { opacity: 1; transform: translate(58px, -40px) scale(1.04, 0.98) rotate(16deg); }
-      74%  { opacity: 1; transform: translate(162px, -120px) scale(1.02, 1.0) rotate(22deg); }
-      85%  { opacity: 1; transform: translate(285px, -214px) scale(0.98, 0.98) rotate(18deg); }
-      94%  { opacity: 0.75; transform: translate(395px, -298px) scale(0.92, 0.92) rotate(21deg); }
-      100% { opacity: 0; transform: translate(470px, -360px) scale(0.85, 0.85) rotate(20deg); }
+      0%   { opacity: 0; transform: translate(0, 0) scale(-0.92, 0.92) rotate(0deg); }
+      2%   { opacity: 1; transform: translate(0, 0) scale(-0.98, 0.98) rotate(0deg); }
+      8%   { opacity: 1; transform: translate(0, 0) scale(-1, 1) rotate(0deg); }
+      13%  { opacity: 1; transform: translate(0, -14px) scale(-0.94, 1.12) rotate(-4deg); }
+      19%  { opacity: 1; transform: translate(0, 2px) scale(-1.08, 0.92) rotate(3deg); }
+      28%  { opacity: 1; transform: translate(-2px, 0) scale(-1.01, 0.99) rotate(-2deg); }
+      38%  { opacity: 1; transform: translate(0, 0) scale(-1, 1) rotate(0deg); }
+      46%  { opacity: 1; transform: translate(-2px, 2px) scale(-1.04, 0.95) rotate(-3deg); }
+      52%  { opacity: 1; transform: translate(-6px, 8px) scale(-1.10, 0.88) rotate(-6deg); animation-timing-function: cubic-bezier(0.36, 0.08, 0.30, 1); }
+      100% { opacity: 1; transform: translate(470px, -360px) scale(-0.85, 0.85) rotate(16deg); }
     }
     @keyframes musasabiGlideLeft {
       0%   { opacity: 0; transform: translate(0, 0) scale(0.92) rotate(0deg); }
@@ -438,12 +473,56 @@
       28%  { opacity: 1; transform: translate(2px, 0) scale(1.01, 0.99) rotate(2deg); }
       38%  { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
       46%  { opacity: 1; transform: translate(2px, 2px) scale(1.04, 0.95) rotate(3deg); }
-      52%  { opacity: 1; transform: translate(6px, 8px) scale(1.10, 0.88) rotate(6deg); }
-      62%  { opacity: 1; transform: translate(-58px, -40px) scale(1.04, 0.98) rotate(-16deg); }
-      74%  { opacity: 1; transform: translate(-162px, -120px) scale(1.02, 1.0) rotate(-22deg); }
-      85%  { opacity: 1; transform: translate(-285px, -214px) scale(0.98, 0.98) rotate(-18deg); }
-      94%  { opacity: 0.75; transform: translate(-395px, -298px) scale(0.92, 0.92) rotate(-21deg); }
-      100% { opacity: 0; transform: translate(-470px, -360px) scale(0.85, 0.85) rotate(-20deg); }
+      52%  { opacity: 1; transform: translate(6px, 8px) scale(1.10, 0.88) rotate(6deg); animation-timing-function: cubic-bezier(0.36, 0.08, 0.30, 1); }
+      100% { opacity: 1; transform: translate(-470px, -360px) scale(0.85, 0.85) rotate(-16deg); }
+    }
+    @keyframes musasabiMidRight {
+      0%   { opacity: 0; transform: translate(0, 0) scale(-0.92, 0.92) rotate(0deg); }
+      2%   { opacity: 1; transform: translate(0, 0) scale(-0.98, 0.98) rotate(0deg); }
+      8%   { opacity: 1; transform: translate(0, 0) scale(-1, 1) rotate(0deg); }
+      13%  { opacity: 1; transform: translate(0, -14px) scale(-0.94, 1.12) rotate(-4deg); }
+      19%  { opacity: 1; transform: translate(0, 2px) scale(-1.08, 0.92) rotate(3deg); }
+      28%  { opacity: 1; transform: translate(-2px, 0) scale(-1.01, 0.99) rotate(-2deg); }
+      38%  { opacity: 1; transform: translate(0, 0) scale(-1, 1) rotate(0deg); }
+      46%  { opacity: 1; transform: translate(-2px, 2px) scale(-1.04, 0.95) rotate(-3deg); }
+      52%  { opacity: 1; transform: translate(-6px, 6px) scale(-1.10, 0.88) rotate(-5deg); animation-timing-function: cubic-bezier(0.36, 0.08, 0.30, 1); }
+      100% { opacity: 1; transform: translate(495px, -133px) scale(-0.85, 0.85) rotate(9deg); }
+    }
+    @keyframes musasabiMidLeft {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.92) rotate(0deg); }
+      2%   { opacity: 1; transform: translate(0, 0) scale(0.98) rotate(0deg); }
+      8%   { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+      13%  { opacity: 1; transform: translate(0, -14px) scale(0.94, 1.12) rotate(4deg); }
+      19%  { opacity: 1; transform: translate(0, 2px) scale(1.08, 0.92) rotate(-3deg); }
+      28%  { opacity: 1; transform: translate(2px, 0) scale(1.01, 0.99) rotate(2deg); }
+      38%  { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+      46%  { opacity: 1; transform: translate(2px, 2px) scale(1.04, 0.95) rotate(3deg); }
+      52%  { opacity: 1; transform: translate(6px, 6px) scale(1.10, 0.88) rotate(5deg); animation-timing-function: cubic-bezier(0.36, 0.08, 0.30, 1); }
+      100% { opacity: 1; transform: translate(-495px, -133px) scale(0.85, 0.85) rotate(-9deg); }
+    }
+    @keyframes musasabiLowRight {
+      0%   { opacity: 0; transform: translate(0, 0) scale(-0.92, 0.92) rotate(0deg); }
+      2%   { opacity: 1; transform: translate(0, 0) scale(-0.98, 0.98) rotate(0deg); }
+      8%   { opacity: 1; transform: translate(0, 0) scale(-1, 1) rotate(0deg); }
+      13%  { opacity: 1; transform: translate(0, -14px) scale(-0.94, 1.12) rotate(-4deg); }
+      19%  { opacity: 1; transform: translate(0, 2px) scale(-1.08, 0.92) rotate(3deg); }
+      28%  { opacity: 1; transform: translate(-2px, 0) scale(-1.01, 0.99) rotate(-2deg); }
+      38%  { opacity: 1; transform: translate(0, 0) scale(-1, 1) rotate(0deg); }
+      46%  { opacity: 1; transform: translate(-2px, -2px) scale(-1.04, 0.95) rotate(-3deg); }
+      52%  { opacity: 1; transform: translate(-6px, -6px) scale(-1.10, 0.88) rotate(-5deg); animation-timing-function: cubic-bezier(0.36, 0.08, 0.30, 1); }
+      100% { opacity: 1; transform: translate(465px, 268px) scale(-0.85, 0.85) rotate(7deg); }
+    }
+    @keyframes musasabiLowLeft {
+      0%   { opacity: 0; transform: translate(0, 0) scale(0.92) rotate(0deg); }
+      2%   { opacity: 1; transform: translate(0, 0) scale(0.98) rotate(0deg); }
+      8%   { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+      13%  { opacity: 1; transform: translate(0, -14px) scale(0.94, 1.12) rotate(4deg); }
+      19%  { opacity: 1; transform: translate(0, 2px) scale(1.08, 0.92) rotate(-3deg); }
+      28%  { opacity: 1; transform: translate(2px, 0) scale(1.01, 0.99) rotate(2deg); }
+      38%  { opacity: 1; transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+      46%  { opacity: 1; transform: translate(2px, -2px) scale(1.04, 0.95) rotate(3deg); }
+      52%  { opacity: 1; transform: translate(6px, -6px) scale(1.10, 0.88) rotate(5deg); animation-timing-function: cubic-bezier(0.36, 0.08, 0.30, 1); }
+      100% { opacity: 1; transform: translate(-465px, 268px) scale(0.85, 0.85) rotate(-7deg); }
     }
     @keyframes beaverActRight {
       0%   { opacity: 0; transform: translate(0, 0) scale(0.96); }
@@ -997,7 +1076,12 @@
       { id: 'raccoon',  src: './tama-raccoon.webp' },
       { id: 'musasabi', src: './tama-musasabi.webp' }
     ];
-    FLEE_ANIMALS.concat(TAMA_ANIMALS).forEach(a => {
+    const MUSASABI_FLEE_VARIANTS = [
+      { route: 'high', src: './animal-musasabi.webp',     endX: 470, endY: -360, windVySign: 0.75 },
+      { route: 'mid',  src: './animal-musasabi-mid.webp', endX: 495, endY: -133, windVySign: 0.25 },
+      { route: 'low',  src: './animal-musasabi-low.webp', endX: 465, endY:  268, windVySign: -0.55 }
+    ];
+    FLEE_ANIMALS.concat(TAMA_ANIMALS, MUSASABI_FLEE_VARIANTS).forEach(a => {
       const im = new Image();
       im.src = a.src;
     });
@@ -1292,10 +1376,15 @@
       const isMouse = picked.id === 'mouse';
       const isMusasabi = picked.id === 'musasabi';
       const isBeaver = picked.id === 'beaver';
+      const musasabiVariant = isMusasabi
+        ? MUSASABI_FLEE_VARIANTS[Math.floor(Math.random() * MUSASABI_FLEE_VARIANTS.length)]
+        : null;
+      const pickedSrc = musasabiVariant ? musasabiVariant.src : picked.src;
       const anchorClass = [
         'hidden-cat-anchor',
         fleeLeft ? 'flee-left' : '',
-        'animal-' + picked.id
+        'animal-' + picked.id,
+        musasabiVariant ? ('musasabi-' + musasabiVariant.route) : ''
       ].filter(Boolean).join(' ');
 
       const overlay = document.getElementById('fx-overlay');
@@ -1308,7 +1397,7 @@
                 <line x1="22" y1="19" x2="22" y2="4" stroke="#231f1e" stroke-width="3" stroke-linecap="round"/>
                 <line x1="32" y1="20" x2="38" y2="7" stroke="#231f1e" stroke-width="3" stroke-linecap="round"/>
               </svg>
-              <img class="hidden-cat-img" src="${picked.src}" alt="">
+              <img class="hidden-cat-img" src="${pickedSrc}" alt="">
             </div>
           </div>
           <div class="tear-half tear-left"><div class="tear-title">肩揉みチケット</div><div class="tear-big">-${amount}枚</div></div>
@@ -1319,35 +1408,35 @@
 
       if (fleeDustTimer) clearTimeout(fleeDustTimer);
       if (isMusasabi) {
-        const glideSteps = [
-          { ms: 1300, dx: 12,  dy: -10, count: 7 },
-          { ms: 1500, dx: 95,  dy: -70, count: 6 },
-          { ms: 1700, dx: 205, dy: -155, count: 5 }
-        ];
-        glideSteps.forEach(st => {
+        const windColors = ['#ffffff', '#fff6ee', '#eaf5f9'];
+        const trailCount = 10;
+        for (let k = 0; k < trailCount; k++) {
+          const frac = k / (trailCount - 1);
+          const ms = 1340 + Math.round(frac * 720);
+          const dx = musasabiVariant.endX * frac * 0.72;
+          const dy = musasabiVariant.endY * frac * 0.72;
           tearFxTimers.push(setTimeout(() => {
-            const windColors = ['#ffffff', '#fff3ea', '#e8f4f8'];
-            for (let d = 0; d < st.count; d++) {
+            for (let d = 0; d < 2; d++) {
               particles.push({
-                x: w / 2 + dir * st.dx + (Math.random() - 0.5) * 26,
-                y: h / 2 + st.dy + (Math.random() - 0.5) * 22,
-                vx: -dir * (1.8 + Math.random() * 2.8),
-                vy: 1.2 + Math.random() * 2.0,
-                gravity: 0.02,
-                drag: 0.94,
-                w: 3 + Math.random() * 4.5,
-                h: 3 + Math.random() * 4.5,
+                x: w / 2 + dir * dx + (Math.random() - 0.5) * 18,
+                y: h / 2 + dy + (Math.random() - 0.5) * 16,
+                vx: -dir * (0.9 + Math.random() * 1.3),
+                vy: musasabiVariant.windVySign * (0.5 + Math.random() * 0.8),
+                gravity: 0.01,
+                drag: 0.95,
+                w: 2.5 + Math.random() * 2.8,
+                h: 2.5 + Math.random() * 2.8,
                 rot: 0,
                 vrot: 0,
-                color: windColors[d % windColors.length],
+                color: windColors[(k + d) % windColors.length],
                 shape: 'puff',
-                life: 0.72,
-                decay: 0.028 + Math.random() * 0.01
+                life: 0.55,
+                decay: 0.024 + Math.random() * 0.008
               });
             }
             startParticleLoop();
-          }, st.ms));
-        });
+          }, ms));
+        }
       } else if (isBeaver) {
         const beaverSteps = [
           { ms: 1460, dx: 20,  count: 7 },
