@@ -45,29 +45,113 @@
     }
     .icon-btn:active { transform: scale(0.95); }
 
-    .ticket-card {
-      background: linear-gradient(135deg, #e07a5f 0%, #c85a3f 100%);
-      color: #fff; border-radius: 24px; padding: 22px; margin-bottom: 16px;
-      box-shadow: 0 10px 24px rgba(200, 90, 63, 0.22); position: relative; overflow: hidden;
+    .ticket-card-shell {
+      margin-bottom: 16px;
+      filter: drop-shadow(0 10px 22px rgba(126, 44, 24, 0.28)) drop-shadow(0 3px 6px rgba(44, 36, 32, 0.14));
       transition: transform 0.2s ease;
     }
-    .ticket-card.pop { transform: scale(1.03); }
-    .ticket-card::before, .ticket-card::after {
-      content: ""; position: absolute; width: 22px; height: 22px; border-radius: 50%;
-      background: #faf7f2; top: 52%; transform: translateY(-50%);
+    .ticket-card-shell.pop { transform: scale(1.03); }
+    .ticket-card {
+      background-color: #B94E34;
+      background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(255, 224, 198, 0.20) 0%, transparent 56%),
+        radial-gradient(ellipse at 86% 88%, rgba(84, 22, 10, 0.26) 0%, transparent 60%),
+        linear-gradient(158deg, #CA5E43 0%, #B94D33 52%, #9F3B24 100%);
+      color: #FBF5E9;
+      border-radius: 24px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(102, 30, 14, 0.34);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 232, 212, 0.34),
+        inset 0 -3px 0 rgba(78, 22, 10, 0.28),
+        inset 0 0 24px rgba(96, 28, 12, 0.16);
+      -webkit-mask-image:
+        radial-gradient(circle 11px at 0 52%, transparent 10.6px, #000 11.2px),
+        radial-gradient(circle 11px at 100% 52%, transparent 10.6px, #000 11.2px);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        radial-gradient(circle 11px at 0 52%, transparent 10.6px, #000 11.2px),
+        radial-gradient(circle 11px at 100% 52%, transparent 10.6px, #000 11.2px);
+      mask-composite: intersect;
     }
-    .ticket-card::before { left: -11px; }
-    .ticket-card::after { right: -11px; }
-    .ticket-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
-    .badge { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.22); font-size: 11px; font-weight: 700; }
+    /* チケット表面に和紙の紙目・繊維テクスチャをオーバーレイ合成 */
+    .ticket-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cfilter id='mottled'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23grain)' opacity='0.22'/%3E%3Crect width='220' height='220' filter='url(%23mottled)' opacity='0.14'/%3E%3Cg stroke='%23FFF5E6' stroke-width='0.7' fill='none' opacity='0.18'%3E%3Cpath d='M12 28 Q26 24 38 31'/%3E%3Cpath d='M140 18 Q155 25 168 19'/%3E%3Cpath d='M74 96 Q92 90 105 99'/%3E%3Cpath d='M182 114 Q196 122 212 116'/%3E%3Cpath d='M24 166 Q40 160 56 170'/%3E%3Cpath d='M118 188 Q134 182 148 192'/%3E%3C/g%3E%3Cg stroke='%235B1A0B' stroke-width='0.6' fill='none' opacity='0.12'%3E%3Cpath d='M48 54 Q62 60 76 52'/%3E%3Cpath d='M158 76 Q172 70 188 79'/%3E%3Cpath d='M90 144 Q108 150 122 142'/%3E%3Cpath d='M18 118 Q30 124 44 116'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 220px 220px;
+      mix-blend-mode: overlay;
+      opacity: 0.95;
+      z-index: 0;
+    }
+    .ticket-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    .ticket-card.pop { transform: scale(1.03); }
+    .header-minimal { margin-bottom: 10px; min-height: 24px; }
+    .header-minimal .user-pill { margin-top: 0; font-size: 13px; font-weight: 800; color: #4a3f39; }
+    .ticket-top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .ticket-refresh-btn {
+      border: 1px solid rgba(251, 245, 233, 0.42);
+      background: rgba(96, 28, 12, 0.20);
+      color: #FBF5E9;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 236, 218, 0.22), 0 1px 2px rgba(72, 20, 8, 0.22);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .ticket-refresh-btn:active { transform: scale(0.94); background: rgba(96, 28, 12, 0.34); }
+    .ticket-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(251, 245, 233, 0.94); text-shadow: 0 1px 0 rgba(86, 24, 10, 0.28); }
+    .badge {
+      padding: 3px 10px; border-radius: 999px;
+      background: #F6EFE1; color: #9C3A23;
+      font-size: 11px; font-weight: 800;
+      box-shadow: inset 0 1px 0 #FFFDF8, 0 1.5px 3px rgba(74, 22, 10, 0.24);
+    }
     .balance-row { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 14px; }
-    .balance-num { font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-    .balance-unit { font-size: 18px; font-weight: 700; opacity: 0.9; }
-    .notch-line { border-top: 1.5px dashed rgba(255,255,255,0.35); margin: 12px 0; }
+    .balance-num {
+      font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+      color: #FBF6EA;
+      text-shadow:
+        0 2px 0 rgba(86, 24, 10, 0.42),
+        0 4px 10px rgba(78, 22, 10, 0.24);
+    }
+    .balance-unit {
+      font-size: 18px; font-weight: 700; color: rgba(251, 246, 234, 0.94);
+      text-shadow: 0 1.5px 0 rgba(86, 24, 10, 0.34);
+    }
+    /* 活版・型押し風の凹みミシン目 */
+    .notch-line {
+      border-top: 2px dashed rgba(76, 20, 8, 0.36);
+      box-shadow: 0 1px 0 rgba(255, 234, 214, 0.22);
+      margin: 12px 0;
+    }
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-box { background: rgba(255,255,255,0.16); border-radius: 14px; padding: 8px 12px; }
-    .stat-label { font-size: 11px; opacity: 0.8; }
-    .stat-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    /* 型押し（デボス）凹み感のスタッツボックス */
+    .stat-box {
+      background: rgba(82, 24, 10, 0.20);
+      border: 1px solid rgba(72, 18, 8, 0.24);
+      box-shadow:
+        inset 0 2px 5px rgba(68, 18, 8, 0.24),
+        0 1px 0 rgba(255, 234, 214, 0.22);
+      border-radius: 14px; padding: 8px 12px;
+    }
+    .stat-label { font-size: 11px; color: rgba(251, 245, 233, 0.86); text-shadow: 0 1px 0 rgba(78, 22, 10, 0.25); }
+    .stat-val {
+      font-size: 15px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums;
+      color: #FBF6EA;
+      text-shadow: 0 1px 0 rgba(78, 22, 10, 0.30);
+    }
 
     .card {
       background: #fff; border: 1px solid #efe5dd; border-radius: 24px;
@@ -692,27 +776,21 @@
   </div>
 
   <div id="app-screen" class="wrap hidden">
-    <div class="header">
-      <div class="brand">
-        <div class="brand-icon">券</div>
-        <div>
-          <h1>肩揉みチケット</h1>
-          <div class="user-pill">
-            <span id="user-dot" class="dot dot-o"></span>
-            <span id="current-user-label">確認中...</span>
-          </div>
-        </div>
+    <div class="header header-minimal">
+      <div class="user-pill">
+        <span id="user-dot" class="dot dot-o"></span>
+        <span id="current-user-label">確認中...</span>
       </div>
       <div class="header-right">
         <span id="sync-badge" class="sync-badge">同期中...</span>
-        <button id="btn-refresh" type="button" class="icon-btn">更新</button>
       </div>
     </div>
 
+    <div id="ticket-card-shell" class="ticket-card-shell">
     <div id="ticket-card" class="ticket-card">
       <div class="ticket-top">
         <span>現在のチケット残高</span>
-        <span id="balance-badge" class="badge">読み込み中</span>
+        <button id="btn-refresh" type="button" class="ticket-refresh-btn">更新</button>
       </div>
       <div class="balance-row">
         <span id="balance-value" class="balance-num">-</span>
@@ -729,6 +807,7 @@
           <div class="stat-val"><span id="total-used">0</span> 枚</div>
         </div>
       </div>
+    </div>
     </div>
 
     <div class="card">
@@ -846,7 +925,7 @@
     }
 
     function pulseBalanceCard() {
-      const card = document.getElementById('ticket-card');
+      const card = document.getElementById('ticket-card-shell');
       card.classList.add('pop');
       setTimeout(() => card.classList.remove('pop'), 220);
     }
@@ -857,9 +936,6 @@
       document.getElementById('balance-value').textContent = appData.balance;
       document.getElementById('total-added').textContent = appData.totalAdded;
       document.getElementById('total-used').textContent = appData.totalUsed;
-
-      const badge = document.getElementById('balance-badge');
-      badge.textContent = appData.balance > 0 ? '利用可能' : '残高ゼロ';
 
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.filter === filter);
