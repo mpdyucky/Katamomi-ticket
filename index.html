@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="メディチケ">
-  <meta name="theme-color" content="#f7f8f5">
-  <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">
-  <title>メディチケ</title>
+  <meta name="apple-mobile-web-app-title" content="マサチケ">
+  <meta name="theme-color" content="#faf7f2">
+  <link rel="icon" href="./favicon.svg?v=3" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3">
+  <title>マサチケ</title>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: #f7f8f5;
-      color: #1f2421;
+      background: #faf7f2;
+      color: #2c2420;
       padding-top: env(safe-area-inset-top);
       padding-bottom: calc(52px + env(safe-area-inset-bottom));
       overflow-x: hidden;
@@ -25,52 +25,48 @@
     .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 8px; }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-icon {
-      width: 38px; height: 38px; border-radius: 14px; background: #e6f5ec; color: #007a3d;
+      width: 38px; height: 38px; border-radius: 14px; background: #f3e5dc; color: #c85a3f;
       display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; flex-shrink: 0;
     }
     .brand h1 { margin: 0; font-size: 16px; font-weight: 800; }
     .user-pill {
       display: inline-flex; align-items: center; gap: 5px; margin-top: 2px;
-      font-size: 11px; font-weight: 700; color: #56635b;
+      font-size: 11px; font-weight: 700; color: #6d5d55;
     }
     .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .sync-badge {
-      font-size: 11px; font-weight: 700; color: #007a3d; background: #e6f5ec;
+      font-size: 11px; font-weight: 700; color: #2a9d8f; background: #e8f6f4;
       padding: 5px 9px; border-radius: 10px; display: none;
     }
     .sync-badge.show { display: inline-block; }
     .icon-btn {
-      border: 1px solid #dfe5e0; background: #fff; color: #56635b; border-radius: 12px;
+      border: 1px solid #eadfd6; background: #fff; color: #6d5d55; border-radius: 12px;
       padding: 8px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .icon-btn:active { transform: scale(0.95); }
 
     .ticket-card-shell {
       margin-bottom: 16px;
-      filter: drop-shadow(0 10px 22px rgba(24, 34, 28, 0.22)) drop-shadow(0 3px 6px rgba(24, 34, 28, 0.12));
+      filter: drop-shadow(0 10px 22px rgba(126, 44, 24, 0.28)) drop-shadow(0 3px 6px rgba(44, 36, 32, 0.14));
       transition: transform 0.2s ease;
     }
     .ticket-card-shell.pop { transform: scale(1.03); }
     .ticket-card {
-      background-color: #F8F5EE;
+      background-color: #B94E34;
       background-image:
-        radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, 0.16) 0%, transparent 54%),
-        radial-gradient(ellipse at 86% 88%, rgba(24, 20, 18, 0.14) 0%, transparent 58%),
-        linear-gradient(90deg,
-          #008C45 0%, #008C45 33.333%,
-          #F9F7F1 33.333%, #F9F7F1 66.666%,
-          #CD212A 66.666%, #CD212A 100%
-        );
-      color: #FFFDF8;
+        radial-gradient(ellipse at 18% 12%, rgba(255, 224, 198, 0.20) 0%, transparent 56%),
+        radial-gradient(ellipse at 86% 88%, rgba(84, 22, 10, 0.26) 0%, transparent 60%),
+        linear-gradient(158deg, #CA5E43 0%, #B94D33 52%, #9F3B24 100%);
+      color: #FBF5E9;
       border-radius: 24px;
       padding: 22px;
       position: relative;
       overflow: hidden;
-      border: 1px solid rgba(31, 36, 33, 0.16);
+      border: 1px solid rgba(102, 30, 14, 0.34);
       box-shadow:
-        inset 0 2px 0 rgba(255, 255, 255, 0.42),
-        inset 0 -3px 0 rgba(24, 30, 26, 0.18),
-        inset 0 0 22px rgba(24, 30, 26, 0.08);
+        inset 0 2px 0 rgba(255, 232, 212, 0.34),
+        inset 0 -3px 0 rgba(78, 22, 10, 0.28),
+        inset 0 0 24px rgba(96, 28, 12, 0.16);
       -webkit-mask-image:
         radial-gradient(circle 11px at 0 52%, transparent 10.6px, #000 11.2px),
         radial-gradient(circle 11px at 100% 52%, transparent 10.6px, #000 11.2px);
@@ -98,12 +94,12 @@
     }
     .ticket-card.pop { transform: scale(1.03); }
     .header-minimal { margin-bottom: 10px; min-height: 24px; }
-    .header-minimal .user-pill { margin-top: 0; font-size: 13px; font-weight: 800; color: #2b332e; }
+    .header-minimal .user-pill { margin-top: 0; font-size: 13px; font-weight: 800; color: #4a3f39; }
     .ticket-top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .ticket-refresh-btn {
-      border: 1px solid rgba(255, 253, 248, 0.62);
-      background: rgba(122, 12, 18, 0.28);
-      color: #FFFDF8;
+      border: 1px solid rgba(251, 245, 233, 0.42);
+      background: rgba(96, 28, 12, 0.20);
+      color: #FBF5E9;
       border-radius: 999px;
       padding: 4px 11px;
       font-size: 11px;
@@ -111,11 +107,11 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(80, 10, 14, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 218, 0.22), 0 1px 2px rgba(72, 20, 8, 0.22);
       transition: transform 0.12s ease, background 0.15s ease;
     }
-    .ticket-refresh-btn:active { transform: scale(0.94); background: rgba(122, 12, 18, 0.42); }
-    .ticket-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #FFFDF8; text-shadow: 0 1px 3px rgba(0, 48, 22, 0.58), 0 0 1px rgba(0, 40, 18, 0.45); }
+    .ticket-refresh-btn:active { transform: scale(0.94); background: rgba(96, 28, 12, 0.34); }
+    .ticket-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(251, 245, 233, 0.94); text-shadow: 0 1px 0 rgba(86, 24, 10, 0.28); }
     .badge {
       padding: 3px 10px; border-radius: 999px;
       background: #F6EFE1; color: #9C3A23;
@@ -125,43 +121,43 @@
     .balance-row { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 14px; }
     .balance-num {
       font-size: 48px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
-      color: #FFFDF8;
+      color: #FBF6EA;
       text-shadow:
-        0 2px 0 rgba(0, 56, 26, 0.48),
-        0 4px 10px rgba(0, 44, 20, 0.28);
+        0 2px 0 rgba(86, 24, 10, 0.42),
+        0 4px 10px rgba(78, 22, 10, 0.24);
     }
     .balance-unit {
-      font-size: 18px; font-weight: 700; color: #FFFDF8;
-      text-shadow: 0 1.5px 3px rgba(0, 52, 24, 0.48);
+      font-size: 18px; font-weight: 700; color: rgba(251, 246, 234, 0.94);
+      text-shadow: 0 1.5px 0 rgba(86, 24, 10, 0.34);
     }
     /* 活版・型押し風の凹みミシン目 */
     .notch-line {
-      border-top: 2px dashed rgba(31, 36, 33, 0.26);
-      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.42);
+      border-top: 2px dashed rgba(76, 20, 8, 0.36);
+      box-shadow: 0 1px 0 rgba(255, 234, 214, 0.22);
       margin: 12px 0;
     }
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     /* 型押し（デボス）凹み感のスタッツボックス */
     .stat-box {
-      background: rgba(255, 253, 248, 0.86);
-      border: 1px solid rgba(31, 36, 33, 0.14);
+      background: rgba(82, 24, 10, 0.20);
+      border: 1px solid rgba(72, 18, 8, 0.24);
       box-shadow:
-        inset 0 1px 3px rgba(31, 36, 33, 0.08),
-        0 1px 0 rgba(255, 255, 255, 0.45);
+        inset 0 2px 5px rgba(68, 18, 8, 0.24),
+        0 1px 0 rgba(255, 234, 214, 0.22);
       border-radius: 14px; padding: 8px 12px;
     }
-    .stat-label { font-size: 11px; color: #525d56; text-shadow: none; }
+    .stat-label { font-size: 11px; color: rgba(251, 245, 233, 0.86); text-shadow: 0 1px 0 rgba(78, 22, 10, 0.25); }
     .stat-val {
       font-size: 15px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums;
-      color: #1f2421;
-      text-shadow: none;
+      color: #FBF6EA;
+      text-shadow: 0 1px 0 rgba(78, 22, 10, 0.30);
     }
 
     .card {
-      background: #fff; border: 1px solid #e3e8e4; border-radius: 24px;
+      background: #fff; border: 1px solid #efe5dd; border-radius: 24px;
       padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(44,36,32,0.03);
     }
-    .label { display: block; font-size: 12px; font-weight: 700; color: #5b6660; margin-bottom: 8px; }
+    .label { display: block; font-size: 12px; font-weight: 700; color: #7c6d65; margin-bottom: 8px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .dot-h { background: #3b82f6; }
     .dot-w { background: #ec4899; }
@@ -170,23 +166,23 @@
     .amount-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .quick-group { display: flex; gap: 6px; }
     .quick-btn {
-      border: none; background: #eef2ef; color: #525e57; font-size: 12px; font-weight: 700;
+      border: none; background: #f6efe9; color: #6d5d55; font-size: 12px; font-weight: 700;
       padding: 5px 11px; border-radius: 8px; cursor: pointer;
     }
-    .quick-btn.active { background: #fdecee; color: #b81d24; }
+    .quick-btn.active { background: #f3e5dc; color: #c85a3f; }
     .stepper { display: flex; gap: 8px; margin-bottom: 16px; }
     .step-btn {
-      width: 44px; height: 44px; border: none; border-radius: 12px; background: #eef2ef;
-      color: #2b332e; font-size: 20px; font-weight: 700; cursor: pointer;
+      width: 44px; height: 44px; border: none; border-radius: 12px; background: #f6efe9;
+      color: #4a3f39; font-size: 20px; font-weight: 700; cursor: pointer;
     }
     .step-btn:active { transform: scale(0.94); }
     .step-input {
       flex: 1; height: 44px; text-align: center; font-size: 18px; font-weight: 800;
-      border: 1px solid #dde3df; border-radius: 12px; background: #f7f8f5; color: #1f2421;
+      border: 1px solid #e7dad0; border-radius: 12px; background: #faf7f2; color: #2c2420;
     }
     .memo-input {
-      width: 100%; padding: 11px 14px; font-size: 14px; border: 1px solid #dde3df;
-      border-radius: 12px; background: #f7f8f5; color: #1f2421; margin-bottom: 16px;
+      width: 100%; padding: 11px 14px; font-size: 14px; border: 1px solid #e7dad0;
+      border-radius: 12px; background: #faf7f2; color: #2c2420; margin-bottom: 16px;
     }
     .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn-add, .btn-use {
@@ -194,27 +190,27 @@
       font-weight: 800; cursor: pointer; transition: transform 0.1s ease;
     }
     .btn-add:active, .btn-use:active { transform: scale(0.96); }
-    .btn-add { background: linear-gradient(135deg, #009e4e, #007a3d); box-shadow: 0 4px 14px rgba(0,140,69,0.28); }
-    .btn-use { background: linear-gradient(135deg, #df2c35, #b81d24); box-shadow: 0 4px 14px rgba(205,33,42,0.28); }
+    .btn-add { background: linear-gradient(135deg, #2a9d8f, #1f8276); box-shadow: 0 4px 14px rgba(42,157,143,0.3); }
+    .btn-use { background: linear-gradient(135deg, #e07a5f, #c85a3f); box-shadow: 0 4px 14px rgba(224,122,95,0.3); }
 
     .hist-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .hist-title { font-size: 14px; font-weight: 800; margin: 0; }
     .hist-count { font-size: 12px; font-weight: 500; color: #8b7a71; margin-left: 4px; }
     .filter-group { display: flex; gap: 4px; }
     .filter-btn {
-      border: none; background: #eef2ef; color: #525e57; font-size: 11px; font-weight: 700;
+      border: none; background: #f6efe9; color: #6d5d55; font-size: 11px; font-weight: 700;
       padding: 5px 10px; border-radius: 8px; cursor: pointer;
     }
-    .filter-btn.active { background: #1f2421; color: #fff; }
+    .filter-btn.active { background: #2c2420; color: #fff; }
 
     .hist-item {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
-      padding: 12px 14px; border-radius: 16px; background: #f7f8f5; border: 1px solid #e3e8e4; margin-bottom: 10px;
+      padding: 12px 14px; border-radius: 16px; background: #faf7f2; border: 1px solid #efe5dd; margin-bottom: 10px;
     }
     .hist-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .hist-actor { font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; }
-    .pill-add { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #e6f5ec; color: #007a3d; }
-    .pill-use { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #fdecee; color: #b81d24; }
+    .pill-add { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #e8f6f4; color: #2a9d8f; }
+    .pill-use { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #fbece8; color: #c85a3f; }
     .hist-memo { font-size: 12px; color: #5d4f48; margin: 5px 0 0; word-break: break-word; }
     .hist-time { font-size: 11px; color: #9c8b82; margin: 5px 0 0; }
     .del-btn {
@@ -223,8 +219,8 @@
     }
     .del-btn:hover { background: #fdecec; color: #d64545; }
     .empty {
-      text-align: center; padding: 28px 16px; border-radius: 16px; background: #f7f8f5;
-      border: 1px dashed #d4dcd6; color: #6f7c74; font-size: 13px;
+      text-align: center; padding: 28px 16px; border-radius: 16px; background: #faf7f2;
+      border: 1px dashed #e2d4c8; color: #8b7a71; font-size: 13px;
     }
 
     .modal-bg {
@@ -234,14 +230,14 @@
     .modal-bg.show { display: flex; }
     .modal { background: #fff; border-radius: 22px; padding: 22px; width: 100%; max-width: 340px; }
     .modal h3 { margin: 0 0 8px; font-size: 16px; }
-    .modal p { margin: 0 0 18px; font-size: 12px; color: #56635b; line-height: 1.6; }
+    .modal p { margin: 0 0 18px; font-size: 12px; color: #6d5d55; line-height: 1.6; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
-    .btn-cancel { border: none; background: #eef2ef; color: #525e57; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
-    .btn-danger { border: none; background: #cd212a; color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .btn-cancel { border: none; background: #f6efe9; color: #6d5d55; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
+    .btn-danger { border: none; background: #d64545; color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
 
     .toast {
       position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-      background: #1f2421; color: #fff; padding: 11px 18px; border-radius: 14px;
+      background: #2c2420; color: #fff; padding: 11px 18px; border-radius: 14px;
       font-size: 12px; font-weight: 700; display: none; z-index: 200; white-space: nowrap;
       box-shadow: 0 6px 18px rgba(0,0,0,0.2);
     }
@@ -283,26 +279,24 @@
     .tear-stage { position: relative; width: 270px; height: 124px; display: flex; align-items: center; justify-content: center; }
     .tear-half {
       position: absolute; top: 0; z-index: 4; width: 135px; height: 124px;
-      background: linear-gradient(135deg, #009e4e 0%, #007a3d 100%);
-      color: #fff; box-shadow: 0 14px 28px rgba(24,34,28,0.26);
+      background: linear-gradient(135deg, #f08a6c 0%, #c85a3f 100%);
+      color: #fff; box-shadow: 0 14px 28px rgba(44,36,32,0.28);
       display: flex; flex-direction: column; justify-content: center; overflow: hidden;
     }
     .tear-left {
       left: 0; border-radius: 18px 0 0 18px; padding-left: 18px;
-      background: linear-gradient(135deg, #009e4e 0%, #007a3d 100%);
-      border-right: 2px dashed rgba(255,255,255,0.82); transform-origin: bottom left;
+      border-right: 2px dashed rgba(255,255,255,0.75); transform-origin: bottom left;
       animation: ripLeft 1.05s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
     }
     .tear-right {
       right: 0; border-radius: 0 18px 18px 0; padding-right: 16px; align-items: flex-end; text-align: right;
-      background: linear-gradient(135deg, #df2c35 0%, #b81d24 100%);
-      border-left: 2px dashed rgba(255,255,255,0.82); transform-origin: bottom right;
+      border-left: 2px dashed rgba(255,255,255,0.75); transform-origin: bottom right;
       animation: ripRight 1.05s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
     }
     .tear-title { font-size: 12px; font-weight: 800; opacity: 0.9; }
     .tear-big { font-size: 24px; font-weight: 900; margin-top: 2px; white-space: nowrap; }
     .tear-stamp {
-      position: absolute; top: -44px; z-index: 6; border: 3px solid #cd212a; color: #cd212a;
+      position: absolute; top: -44px; z-index: 6; border: 3px solid #c85a3f; color: #c85a3f;
       background: rgba(255, 250, 245, 0.96); padding: 5px 15px; border-radius: 10px;
       font-size: 16px; font-weight: 900; letter-spacing: 2px; transform: rotate(-8deg);
       box-shadow: 0 6px 18px rgba(0,0,0,0.16); animation: stampPop 1.35s ease-out forwards;
@@ -601,9 +595,8 @@
       width: 164px;
       height: 108px;
       z-index: 4;
-      background: linear-gradient(90deg, #008C45 0%, #008C45 33.333%, #F9F7F1 33.333%, #F9F7F1 66.666%, #CD212A 66.666%, #CD212A 100%);
-      color: #1f2421;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 0 6px rgba(255, 255, 255, 0.9);
+      background: linear-gradient(135deg, #f08a6c 0%, #c85a3f 100%);
+      color: #fff;
       box-shadow: 0 14px 28px rgba(44, 36, 32, 0.28);
       display: flex;
       flex-direction: column;
@@ -857,7 +850,7 @@
   <div id="denied-screen" class="wrap hidden" style="padding-top: 90px;">
     <div class="card" style="text-align: center;">
       <h2 style="margin: 0 0 8px; font-size: 18px;">アクセス権限がありません</h2>
-      <p style="margin: 0; font-size: 12px; color: #5b6660; line-height: 1.6;">専用URLからアクセスしてください。</p>
+      <p style="margin: 0; font-size: 12px; color: #7c6d65; line-height: 1.6;">専用URLからアクセスしてください。</p>
     </div>
   </div>
 
@@ -1363,7 +1356,7 @@
 
     function playHorizontalFleeTearEffect(amount) {
       const w = window.innerWidth, h = window.innerHeight;
-      const shredColors = ['#008c45', '#f9f7f1', '#cd212a', '#e6f5ec'];
+      const shredColors = ['#f08a6c', '#c85a3f', '#fff3ea', '#f7c5b4'];
       for (let i = 0; i < 34; i++) {
         particles.push({
           x: w / 2 + (Math.random() - 0.5) * 14, y: h / 2 + (Math.random() - 0.5) * 110,
