@@ -18,7 +18,7 @@
       background: #faf7f2;
       color: #2c2420;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(52px + env(safe-area-inset-bottom));
+      padding-bottom: calc(110px + env(safe-area-inset-bottom));
       overflow-x: hidden;
     }
     .wrap { max-width: 440px; margin: 0 auto; padding: 18px 16px; }
@@ -236,7 +236,7 @@
     .btn-danger { border: none; background: #d64545; color: #fff; padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer; }
 
     .toast {
-      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
       background: #2c2420; color: #fff; padding: 11px 18px; border-radius: 14px;
       font-size: 12px; font-weight: 700; display: none; z-index: 200; white-space: nowrap;
       box-shadow: 0 6px 18px rgba(0,0,0,0.2);
@@ -841,6 +841,469 @@
       80% { opacity: 1; transform: scale(1) rotate(10deg); }
       100% { opacity: 0; transform: translateY(-10px) scale(0.95) rotate(10deg); }
     }
+
+    /* === Tab Panels === */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* === Floating Glass Menu Bar (Plan B: 和紙ウォームグラス) === */
+    .glass-nav-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      width: calc(100% - 28px);
+      max-width: 412px;
+      z-index: 80;
+      pointer-events: none;
+    }
+    .glass-nav {
+      pointer-events: auto;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+      padding: 5px;
+      border-radius: 999px;
+      background: linear-gradient(
+        180deg,
+        rgba(252, 248, 242, 0.80) 0%,
+        rgba(247, 240, 231, 0.70) 100%
+      );
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(200, 90, 63, 0.16);
+      box-shadow:
+        0 10px 28px rgba(126, 44, 24, 0.13),
+        0 2px 6px rgba(44, 36, 32, 0.06),
+        inset 0 1.5px 0 rgba(255, 253, 249, 0.95),
+        inset 0 -1px 0 rgba(185, 78, 52, 0.08);
+      isolation: isolate;
+    }
+    .glass-pill-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 4);
+      border-radius: 999px;
+      z-index: 0;
+      background: linear-gradient(180deg, rgba(200, 90, 63, 0.15), rgba(200, 90, 63, 0.10));
+      border: 1px solid rgba(200, 90, 63, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.34s cubic-bezier(0.32, 1.18, 0.42, 1);
+      pointer-events: none;
+    }
+    .glass-tab {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 7px 2px 6px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: #6d5d55;
+      font-family: inherit;
+      transition: color 0.18s ease, transform 0.12s ease;
+      min-width: 0;
+    }
+    .glass-tab:active { transform: scale(0.93); }
+    .glass-tab.active { color: #b94e34; }
+    .glass-tab svg {
+      width: 21px;
+      height: 21px;
+      display: block;
+      transition: transform 0.22s cubic-bezier(0.32, 1.25, 0.42, 1);
+    }
+    .glass-tab.active svg { transform: translateY(-0.5px) scale(1.06); }
+    .glass-tab-label {
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.1;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    /* === Today Tab (Construction Icon Only) === */
+    .today-wip-wrap {
+      min-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .today-wip-icon {
+      width: 96px;
+      height: 96px;
+      border-radius: 28px;
+      background: #f4ece3;
+      border: 1px solid #e7d9cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b94e34;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 20px rgba(44, 36, 32, 0.05);
+    }
+
+    /* === Hizamakura Ticket (Indigo-Plum Woven Fabric Texture) === */
+    .ticket-card-shell.hiza {
+      filter: drop-shadow(0 10px 22px rgba(52, 42, 92, 0.30)) drop-shadow(0 3px 6px rgba(32, 26, 56, 0.16));
+    }
+    .ticket-card.hiza {
+      background-color: #463D6E;
+      background-image:
+        radial-gradient(ellipse at 20% 14%, rgba(226, 218, 255, 0.22) 0%, transparent 56%),
+        radial-gradient(ellipse at 85% 86%, rgba(24, 18, 52, 0.36) 0%, transparent 60%),
+        linear-gradient(156deg, #5F548F 0%, #483E73 52%, #342B59 100%);
+      color: #F6F3FC;
+      border: 1px solid rgba(36, 28, 72, 0.42);
+      box-shadow:
+        inset 0 2px 0 rgba(232, 224, 255, 0.30),
+        inset 0 -3px 0 rgba(22, 16, 48, 0.34),
+        inset 0 0 26px rgba(28, 20, 62, 0.20);
+    }
+    /* ファブリック・リネン織り目テクスチャ（マサチケの和紙質感との差別化） */
+    .ticket-card.hiza::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg stroke='%23FFFFFF' stroke-width='0.75' opacity='0.14'%3E%3Cpath d='M0 4 H24 M0 12 H24 M0 20 H24'/%3E%3Cpath d='M4 0 V24 M12 0 V24 M20 0 V24'/%3E%3C/g%3E%3Cg stroke='%23181034' stroke-width='0.6' opacity='0.16'%3E%3Cpath d='M0 8 H24 M0 16 H24'/%3E%3Cpath d='M8 0 V24 M16 0 V24'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 20px 20px;
+      mix-blend-mode: soft-light;
+      opacity: 0.9;
+    }
+    .ticket-card.hiza .ticket-refresh-btn {
+      border-color: rgba(246, 243, 252, 0.40);
+      background: rgba(28, 20, 62, 0.28);
+      color: #F6F3FC;
+    }
+    .ticket-card.hiza .notch-line {
+      border-top: 2px dotted rgba(246, 243, 252, 0.34);
+      box-shadow: 0 1px 0 rgba(24, 16, 54, 0.32);
+    }
+    .ticket-card.hiza .stat-box {
+      background: rgba(24, 18, 52, 0.24);
+      border-color: rgba(24, 18, 52, 0.26);
+      box-shadow: inset 0 2px 5px rgba(20, 14, 46, 0.28), 0 1px 0 rgba(232, 224, 255, 0.18);
+    }
+    .quick-btn.hiza.active { background: #ece8f6; color: #4e447d; }
+    .btn-use.hiza {
+      background: linear-gradient(135deg, #6b5fa0, #4b417a);
+      box-shadow: 0 4px 14px rgba(75, 65, 122, 0.30);
+    }
+    .pill-use-hiza {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #efeaf8;
+      color: #4e447d;
+    }
+    .hiza-sync-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5b527a;
+      background: #f2effa;
+      border: 1px solid #e1daf2;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    #fx-overlay.tear-theme-hiza .tear-half,
+    #fx-overlay.tear-theme-hiza .vtear-half {
+      background: linear-gradient(135deg, #7569a6 0%, #4b417a 100%);
+    }
+    #fx-overlay.tear-theme-hiza .tear-stamp,
+    #fx-overlay.tear-theme-hiza .vtear-stamp {
+      border-color: #4b417a;
+      color: #4b417a;
+    }
+
+    /* === Account Tab === */
+    .account-profile-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .account-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #f1e9e1;
+      border: 1.5px solid #e5d8cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a8998f;
+      flex-shrink: 0;
+    }
+    .account-info { min-width: 0; flex: 1; }
+    .account-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #2c2420;
+    }
+    .account-plan-text {
+      margin: 5px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #6d5d55;
+    }
+    .plus-promo-card {
+      background: #fff;
+      border: 1px solid #e8dfd7;
+      border-radius: 26px;
+      padding: 22px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(44, 36, 32, 0.04);
+    }
+    .plus-promo-title {
+      margin: 0 0 6px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #181412;
+      letter-spacing: -0.01em;
+    }
+    .plus-promo-desc {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: #7c6d65;
+      line-height: 1.55;
+    }
+    .btn-plus-entry {
+      border: none;
+      background: #141210;
+      color: #fff;
+      border-radius: 999px;
+      padding: 13px 24px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn-plus-entry:active { transform: scale(0.96); opacity: 0.9; }
+
+    /* === Plus Upgrade Slide-Up Sheet === */
+    .plus-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 14, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+      z-index: 150;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .plus-sheet-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .plus-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      background: #fff;
+      border-radius: 28px 28px 0 0;
+      padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 -12px 40px rgba(20, 14, 10, 0.20);
+    }
+    .plus-sheet-backdrop.show .plus-sheet {
+      transform: translateY(0);
+    }
+    .plus-sheet-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: #f4f1ee;
+      color: #2c2420;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .plus-sheet-close:active { transform: scale(0.92); }
+    .plus-sheet-hero {
+      text-align: center;
+      padding: 20px 10px 16px;
+    }
+    .plus-sparkle {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      color: #0b84ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .plus-sheet-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.24;
+      color: #141210;
+      letter-spacing: -0.02em;
+    }
+    .plus-sheet-sub {
+      margin: 0;
+      font-size: 13px;
+      color: #6d5d55;
+      line-height: 1.5;
+    }
+    .plan-toggle {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f2efec;
+      border-radius: 999px;
+      padding: 4px;
+      margin: 6px 0 18px;
+    }
+    .plan-toggle-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(20, 16, 14, 0.10);
+      transition: transform 0.28s cubic-bezier(0.32, 1.12, 0.42, 1);
+      pointer-events: none;
+    }
+    .plan-toggle.is-plus .plan-toggle-thumb {
+      transform: translateX(100%);
+    }
+    .plan-toggle-btn {
+      position: relative;
+      z-index: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      color: #7c6d65;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+    .plan-toggle-btn.active { color: #141210; }
+
+    .plan-compare-card {
+      border: 1px solid #ece5de;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #fff;
+      margin-bottom: 20px;
+    }
+    .plan-compare-banner {
+      background: #eaf4ff;
+      color: #0b69d4;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 11px 14px;
+      text-align: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .plan-compare-banner.is-free {
+      background: #f6f2ed;
+      color: #6d5d55;
+    }
+    .plan-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .plan-compare-table th,
+    .plan-compare-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #f2ece6;
+      text-align: center;
+    }
+    .plan-compare-table tr:last-child td { border-bottom: none; }
+    .plan-compare-table th:first-child,
+    .plan-compare-table td:first-child {
+      text-align: left;
+      padding-left: 16px;
+      font-weight: 800;
+      color: #2c2420;
+    }
+    .plan-compare-table thead th {
+      font-size: 12px;
+      font-weight: 800;
+      color: #8b7a71;
+      padding-top: 12px;
+      padding-bottom: 10px;
+    }
+    .plan-compare-table .col-free,
+    .plan-compare-table .col-plus {
+      font-weight: 700;
+      color: #8b7a71;
+      white-space: nowrap;
+      transition: color 0.18s ease, background 0.18s ease;
+    }
+    .plan-compare-card.sel-free .col-free {
+      color: #2c2420;
+      font-weight: 800;
+      background: rgba(44, 36, 32, 0.03);
+    }
+    .plan-compare-card.sel-plus .col-plus {
+      color: #0b69d4;
+      font-weight: 800;
+      background: rgba(11, 132, 255, 0.05);
+    }
+    .plan-compare-card.sel-plus thead th.col-plus {
+      color: #0b69d4;
+    }
+
+    .btn-plus-cta {
+      width: 100%;
+      border: none;
+      background: #141210;
+      color: #fff;
+      border-radius: 999px;
+      padding: 16px 20px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.18s ease;
+    }
+    .btn-plus-cta:active { transform: scale(0.98); }
+    .btn-plus-cta.is-current {
+      background: #e9e2db;
+      color: #7c6d65;
+      cursor: default;
+    }
+    .plus-sheet-note {
+      text-align: center;
+      font-size: 11px;
+      color: #8b7a71;
+      margin: 12px 0 0;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
@@ -865,6 +1328,23 @@
       </div>
     </div>
 
+    <!-- Today タブ（工事中アイコンのみ） -->
+    <div id="tab-today" class="tab-panel">
+      <div class="today-wip-wrap">
+        <div class="today-wip-icon" aria-label="工事中">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3h4l3 14H7l3-14Z"></path>
+            <path d="M8.5 10h7"></path>
+            <path d="M7.6 14h8.8"></path>
+            <path d="M4 17h16"></path>
+            <path d="M5 20h14"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- マサチケ タブ（既存そのまま） -->
+    <div id="tab-masachike" class="tab-panel active">
     <div id="ticket-card-shell" class="ticket-card-shell">
     <div id="ticket-card" class="ticket-card">
       <div class="ticket-top">
@@ -923,6 +1403,198 @@
       </div>
       <div id="hist-list"></div>
     </div>
+    </div>
+
+    <!-- 膝枕チケ タブ -->
+    <div id="tab-hizamakura" class="tab-panel">
+      <div id="hiza-sync-note" class="hiza-sync-note hidden">
+        シート側の膝枕チケ対応が未反映のため、現在は端末内プレビューとして保存しています。
+      </div>
+
+      <div id="hiza-card-shell" class="ticket-card-shell hiza">
+        <div id="hiza-card" class="ticket-card hiza">
+          <div class="ticket-top">
+            <span>現在の膝枕チケット残高</span>
+            <button id="btn-hiza-refresh" type="button" class="ticket-refresh-btn">更新</button>
+          </div>
+          <div class="balance-row">
+            <span id="hiza-balance-value" class="balance-num">-</span>
+            <span class="balance-unit">枚</span>
+          </div>
+          <div class="notch-line"></div>
+          <div class="stats">
+            <div class="stat-box">
+              <div class="stat-label">これまでの追加</div>
+              <div class="stat-val"><span id="hiza-total-added">0</span> 枚</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">これまでの使用</div>
+              <div class="stat-val"><span id="hiza-total-used">0</span> 枚</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="amount-head">
+          <span class="label" style="margin:0;">枚数</span>
+          <div class="quick-group">
+            <button type="button" class="quick-btn hiza hiza-quick-btn active" data-amt="1">1枚</button>
+            <button type="button" class="quick-btn hiza hiza-quick-btn" data-amt="0.5">半チケ</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="btn-hiza-dec" type="button" class="step-btn">−</button>
+          <input id="hiza-amount-input" type="number" min="0.5" max="999" step="0.5" value="1" class="step-input">
+          <button id="btn-hiza-inc" type="button" class="step-btn">＋</button>
+        </div>
+
+        <span class="label">ひとことメモ（任意）</span>
+        <input id="hiza-memo-input" type="text" maxlength="60" placeholder="例：映画見ながら、20分コース など" class="memo-input">
+
+        <div class="action-grid">
+          <button id="btn-hiza-add" type="button" class="btn-add">＋ 追加する</button>
+          <button id="btn-hiza-use" type="button" class="btn-use hiza">− 使用する</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hist-head">
+          <h2 class="hist-title">履歴<span id="hiza-hist-count" class="hist-count">0件</span></h2>
+          <div class="filter-group">
+            <button type="button" class="filter-btn hiza-filter-btn active" data-filter="all">すべて</button>
+            <button type="button" class="filter-btn hiza-filter-btn" data-filter="add">追加</button>
+            <button type="button" class="filter-btn hiza-filter-btn" data-filter="use">使用</button>
+          </div>
+        </div>
+        <div id="hiza-hist-list"></div>
+      </div>
+    </div>
+
+    <!-- アカウント タブ -->
+    <div id="tab-account" class="tab-panel">
+      <div class="card account-profile-card">
+        <div class="account-avatar" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8.5" r="3.6"></circle>
+            <path d="M5.5 19.2c1.4-3.1 4-4.7 6.5-4.7s5.1 1.6 6.5 4.7"></path>
+          </svg>
+        </div>
+        <div class="account-info">
+          <div class="account-name-row">
+            <span id="account-user-dot" class="dot dot-o"></span>
+            <span id="account-user-name">確認中...</span>
+          </div>
+          <p class="account-plan-text">加入中プラン：フリープラン</p>
+        </div>
+      </div>
+
+      <div class="plus-promo-card">
+        <h2 class="plus-promo-title">マサチケをもっと活用</h2>
+        <p class="plus-promo-desc">利用上限を増やし、特別なメニューにアクセスできます。</p>
+        <button id="btn-open-plus" type="button" class="btn-plus-entry">Plus に加入する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- フロートグラス・メニューバー（案B：和紙ウォームグラス） -->
+  <div id="glass-nav-dock" class="glass-nav-dock hidden">
+    <nav id="glass-nav" class="glass-nav" aria-label="メインメニュー">
+      <div id="glass-pill" class="glass-pill-indicator" style="transform: translateX(100%);"></div>
+
+      <button type="button" class="glass-tab" data-tab="today" data-index="0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="3.5" width="16" height="17" rx="3.5"></rect>
+          <line x1="8" y1="8.5" x2="16" y2="8.5"></line>
+          <line x1="8" y1="12.5" x2="16" y2="12.5"></line>
+          <line x1="8" y1="16" x2="12.5" y2="16"></line>
+        </svg>
+        <span class="glass-tab-label">Today</span>
+      </button>
+
+      <button type="button" class="glass-tab active" data-tab="masachike" data-index="1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5V7Z"></path>
+          <line x1="10" y1="8.5" x2="10" y2="15.5" stroke-dasharray="2 2.5"></line>
+        </svg>
+        <span class="glass-tab-label">マサチケ</span>
+      </button>
+
+      <button type="button" class="glass-tab" data-tab="hizamakura" data-index="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 13.5c0-3.2 2.4-5.5 7.5-5.5s7.5 2.3 7.5 5.5c0 2.6-1.8 4.5-4.5 4.5H9c-2.7 0-4.5-1.9-4.5-4.5Z"></path>
+          <path d="M8.5 11.8c1.2.8 2.3 1.1 3.5 1.1s2.3-.3 3.5-1.1"></path>
+        </svg>
+        <span class="glass-tab-label">膝枕チケ</span>
+      </button>
+
+      <button type="button" class="glass-tab" data-tab="account" data-index="3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="3.5"></circle>
+          <path d="M5.5 19.2c1.4-3.1 4-4.7 6.5-4.7s5.1 1.6 6.5 4.7"></path>
+        </svg>
+        <span class="glass-tab-label">アカウント</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Plus プラン アップグレードシート -->
+  <div id="plus-sheet-backdrop" class="plus-sheet-backdrop" aria-hidden="true">
+    <div class="plus-sheet" role="dialog" aria-modal="true" aria-labelledby="plus-sheet-title">
+      <button id="btn-close-plus" type="button" class="plus-sheet-close" aria-label="閉じる">✕</button>
+
+      <div class="plus-sheet-hero">
+        <div class="plus-sparkle" aria-hidden="true">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11 2.5c.4 4.1 2.4 6.1 6.5 6.5-4.1.4-6.1 2.4-6.5 6.5-.4-4.1-2.4-6.1-6.5-6.5 4.1-.4 6.1-2.4 6.5-6.5Z"></path>
+            <path d="M18.2 13.8c.2 1.8 1.1 2.7 2.8 2.9-1.7.2-2.6 1.1-2.8 2.8-.2-1.7-1.1-2.6-2.8-2.8 1.7-.2 2.6-1.1 2.8-2.9Z" opacity="0.85"></path>
+          </svg>
+        </div>
+        <h2 id="plus-sheet-title" class="plus-sheet-title">マサチケ Plus を<br>はじめる</h2>
+        <p class="plus-sheet-sub">ワンランク上の特典でさらに多くを実現</p>
+      </div>
+
+      <div id="plan-toggle" class="plan-toggle is-plus" role="tablist" aria-label="プラン切替">
+        <div class="plan-toggle-thumb"></div>
+        <button type="button" class="plan-toggle-btn" data-plan="free">フリー</button>
+        <button type="button" class="plan-toggle-btn active" data-plan="plus">Plus</button>
+      </div>
+
+      <div id="plan-compare-card" class="plan-compare-card sel-plus">
+        <div id="plan-compare-banner" class="plan-compare-banner">
+          Plus なら、ほっぺ外出中も解禁＆毎月チケット付き
+        </div>
+        <table class="plan-compare-table">
+          <thead>
+            <tr>
+              <th>機能</th>
+              <th class="col-free">フリー</th>
+              <th class="col-plus">Plus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ほっぺ</td>
+              <td class="col-free">自宅のみ</td>
+              <td class="col-plus">外出中も</td>
+            </tr>
+            <tr>
+              <td>ミミチケ</td>
+              <td class="col-free">都度購入</td>
+              <td class="col-plus">毎月1枚</td>
+            </tr>
+            <tr>
+              <td>膝枕チケ</td>
+              <td class="col-free">都度購入</td>
+              <td class="col-plus">毎月2枚</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button id="btn-plus-cta" type="button" class="btn-plus-cta">マサチケ2枚でアップグレードする</button>
+      <p class="plus-sheet-note">月ごとに自動更新されます。いつでも解約できます。</p>
+    </div>
   </div>
 
   <div id="del-modal" class="modal-bg">
@@ -951,8 +1623,15 @@
     }
 
     let filter = 'all';
+    let hizaFilter = 'all';
+    let activeTab = 'masachike';
     let appData = { currentUser: '確認中...', balance: 0, totalAdded: 0, totalUsed: 0, history: [] };
+    let hizaData = { balance: 0, totalAdded: 0, totalUsed: 0, history: [] };
+    let hizaBackendReady = false;
+    const HIZA_LOCAL_KEY = 'katamomi_hizamakura_local_v1';
     let pendingDeleteId = null;
+    let pendingDeleteKind = 'masachike';
+    let selectedPlan = 'plus';
     let pendingOps = 0;
     let toastTimer = null;
     let fxOverlayTimer = null;
@@ -1016,7 +1695,12 @@
       document.getElementById('total-added').textContent = appData.totalAdded;
       document.getElementById('total-used').textContent = appData.totalUsed;
 
-      document.querySelectorAll('.filter-btn').forEach(btn => {
+      const accNameEl = document.getElementById('account-user-name');
+      const accDotEl = document.getElementById('account-user-dot');
+      if (accNameEl) accNameEl.textContent = appData.currentUser;
+      if (accDotEl) accDotEl.className = 'dot ' + dotClassFor(appData.currentUser);
+
+      document.querySelectorAll('#tab-masachike .filter-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.filter === filter);
       });
 
@@ -1277,7 +1961,12 @@
       tearFxTimers = [];
     }
 
-    function playTearEffect(amount) {
+    let currentTearTicketTitle = '肩揉みチケット';
+    function playTearEffect(amount, kind = 'masachike') {
+      const overlayEl = document.getElementById('fx-overlay');
+      const isHiza = kind === 'hizamakura';
+      currentTearTicketTitle = isHiza ? '膝枕チケット' : '肩揉みチケット';
+      if (overlayEl) overlayEl.classList.toggle('tear-theme-hiza', isHiza);
       clearTearFxTimers();
       const useVerticalTama = (tearFxCount % 2 === 0);
       tearFxCount += 1;
@@ -1311,7 +2000,7 @@
               <img class="tama-cat-img" src="${picked.src}" alt="">
             </div>
             <div class="vtear-half vtear-top">
-              <div class="tear-title">肩揉みチケット</div>
+              <div class="tear-title">${currentTearTicketTitle}</div>
               <div class="tear-big">-${amount}枚</div>
             </div>
             <div class="vtear-half vtear-bottom">
@@ -1400,7 +2089,7 @@
               <img class="hidden-cat-img" src="${pickedSrc}" alt="">
             </div>
           </div>
-          <div class="tear-half tear-left"><div class="tear-title">肩揉みチケット</div><div class="tear-big">-${amount}枚</div></div>
+          <div class="tear-half tear-left"><div class="tear-title">${currentTearTicketTitle}</div><div class="tear-big">-${amount}枚</div></div>
           <div class="tear-half tear-right"><div class="tear-title">COUPON</div><div class="tear-big">USED</div></div>
           <div class="tear-flash"></div>
           <div class="tear-stamp">使用済み</div>
@@ -1561,6 +2250,7 @@
         if (!json.ok) {
           if (json.error === 'UNAUTHORIZED') {
             document.getElementById('app-screen').classList.add('hidden');
+            document.getElementById('glass-nav-dock').classList.add('hidden');
             document.getElementById('denied-screen').classList.remove('hidden');
           } else {
             showToast('読み込みに失敗しました');
@@ -1569,9 +2259,12 @@
         }
         document.getElementById('denied-screen').classList.add('hidden');
         document.getElementById('app-screen').classList.remove('hidden');
+        document.getElementById('glass-nav-dock').classList.remove('hidden');
         if (pendingOps === 0) {
           appData = json.data;
+          applyHizaFromServer(json.data);
           render();
+          renderHiza();
         }
         if (showUpdatedToast) showToast('最新の状態に更新しました');
       } catch (e) {
@@ -1654,7 +2347,7 @@
     }
 
     function updateQuick(val) {
-      document.querySelectorAll('.quick-btn').forEach(btn => {
+      document.querySelectorAll('#tab-masachike .quick-btn').forEach(btn => {
         btn.classList.toggle('active', parseFloat(btn.dataset.amt) === val);
       });
     }
@@ -1675,7 +2368,7 @@
       el.value = String(n); updateQuick(n);
     });
     document.getElementById('amount-input').addEventListener('input', e => updateQuick(parseFloat(e.target.value)));
-    document.querySelectorAll('.quick-btn').forEach(btn => {
+    document.querySelectorAll('#tab-masachike .quick-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const v = parseFloat(btn.dataset.amt);
         document.getElementById('amount-input').value = String(v);
@@ -1685,7 +2378,7 @@
 
     document.getElementById('btn-add').addEventListener('click', () => submitRecord('add'));
     document.getElementById('btn-use').addEventListener('click', () => submitRecord('use'));
-    document.querySelectorAll('.filter-btn').forEach(btn => {
+    document.querySelectorAll('#tab-masachike .filter-btn').forEach(btn => {
       btn.addEventListener('click', () => { filter = btn.dataset.filter; render(); });
     });
 
@@ -1695,6 +2388,7 @@
       const target = appData.history.find(h => h.id === btn.dataset.delId);
       if (!target) return;
       pendingDeleteId = target.id;
+      pendingDeleteKind = 'masachike';
       document.getElementById('del-desc').textContent =
         `${target.timestamp} の「${target.actor}が ${target.amount}枚 ${target.type === 'add' ? '追加' : '使用'}」を削除します。残高も自動で再計算されます。`;
       document.getElementById('del-modal').classList.add('show');
@@ -1707,8 +2401,45 @@
     document.getElementById('btn-del-ok').addEventListener('click', async () => {
       if (!pendingDeleteId) return;
       const targetId = pendingDeleteId;
+      const targetKind = pendingDeleteKind;
       pendingDeleteId = null;
       document.getElementById('del-modal').classList.remove('show');
+
+      if (targetKind === 'hizamakura') {
+        const idx = hizaData.history.findIndex(h => h.id === targetId);
+        const removedItem = idx !== -1 ? hizaData.history.splice(idx, 1)[0] : null;
+        recalcHizaTotals();
+        if (!hizaBackendReady) saveHizaLocal();
+        renderHiza();
+        pulseHizaCard();
+        showToast('履歴を削除し、残高を更新しました');
+
+        if (!hizaBackendReady) return;
+        pendingOps++;
+        updateSyncBadge();
+        try {
+          const json = await postApi({ action: 'delete', ticketType: 'hizamakura', id: targetId });
+          pendingOps = Math.max(0, pendingOps - 1);
+          updateSyncBadge();
+          if (!json.ok) {
+            if (removedItem && idx !== -1) hizaData.history.splice(idx, 0, removedItem);
+            recalcHizaTotals(); renderHiza();
+            showToast('削除の同期に失敗したため元に戻しました');
+            return;
+          }
+          if (pendingOps === 0 && json.data) {
+            applyHizaFromServer(json.data);
+            renderHiza();
+          }
+        } catch (e) {
+          pendingOps = Math.max(0, pendingOps - 1);
+          updateSyncBadge();
+          if (removedItem && idx !== -1) hizaData.history.splice(idx, 0, removedItem);
+          recalcHizaTotals(); renderHiza();
+          showToast('削除の同期に失敗したため元に戻しました');
+        }
+        return;
+      }
 
       const idx = appData.history.findIndex(h => h.id === targetId);
       const removedItem = idx !== -1 ? appData.history.splice(idx, 1)[0] : null;
@@ -1740,6 +2471,285 @@
         recalcTotals(); render();
         showToast('削除の同期に失敗したため元に戻しました');
       }
+    });
+
+
+    /* === 膝枕チケ データ管理 & UI === */
+    function loadHizaLocal() {
+      try {
+        const raw = localStorage.getItem(HIZA_LOCAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.history)) {
+            hizaData = parsed;
+            recalcHizaTotals();
+            return;
+          }
+        }
+      } catch (e) {}
+      hizaData = { balance: 0, totalAdded: 0, totalUsed: 0, history: [] };
+    }
+
+    function saveHizaLocal() {
+      try { localStorage.setItem(HIZA_LOCAL_KEY, JSON.stringify(hizaData)); } catch (e) {}
+    }
+
+    function applyHizaFromServer(serverData) {
+      if (serverData && serverData.hizamakura && Array.isArray(serverData.hizamakura.history)) {
+        hizaBackendReady = true;
+        hizaData = serverData.hizamakura;
+        recalcHizaTotals();
+      } else {
+        hizaBackendReady = false;
+        loadHizaLocal();
+      }
+      const noteEl = document.getElementById('hiza-sync-note');
+      if (noteEl) noteEl.classList.toggle('hidden', hizaBackendReady);
+    }
+
+    function recalcHizaTotals() {
+      let added = 0, used = 0;
+      for (const item of hizaData.history) {
+        if (item.type === 'add') added += Number(item.amount) || 0;
+        else used += Number(item.amount) || 0;
+      }
+      hizaData.totalAdded = Math.round(added * 10) / 10;
+      hizaData.totalUsed = Math.round(used * 10) / 10;
+      hizaData.balance = Math.round((added - used) * 10) / 10;
+    }
+
+    function pulseHizaCard() {
+      const card = document.getElementById('hiza-card-shell');
+      if (!card) return;
+      card.classList.add('pop');
+      setTimeout(() => card.classList.remove('pop'), 220);
+    }
+
+    function renderHiza() {
+      document.getElementById('hiza-balance-value').textContent = hizaData.balance;
+      document.getElementById('hiza-total-added').textContent = hizaData.totalAdded;
+      document.getElementById('hiza-total-used').textContent = hizaData.totalUsed;
+
+      document.querySelectorAll('.hiza-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === hizaFilter);
+      });
+
+      const filtered = hizaData.history.filter(it => hizaFilter === 'all' || it.type === hizaFilter);
+      document.getElementById('hiza-hist-count').textContent = `${filtered.length}件`;
+      const listEl = document.getElementById('hiza-hist-list');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="empty">まだ履歴がありません</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const isAdd = item.type === 'add';
+        const pillCls = isAdd ? 'pill-add' : 'pill-use-hiza';
+        const pillText = (isAdd ? '追加 +' : '使用 -') + item.amount + '枚';
+        const memoHtml = item.memo ? `<p class="hist-memo">${esc(item.memo)}</p>` : '';
+        return `
+          <div class="hist-item">
+            <div style="min-width:0;flex:1;">
+              <div class="hist-top">
+                <span class="hist-actor"><span class="dot ${dotClassFor(item.actor)}"></span>${esc(item.actor)}</span>
+                <span class="${pillCls}">${pillText}</span>
+              </div>
+              ${memoHtml}
+              <p class="hist-time">${esc(item.timestamp)}</p>
+            </div>
+            <button type="button" class="del-btn" data-hiza-del-id="${esc(item.id)}">削除</button>
+          </div>`;
+      }).join('');
+    }
+
+    function updateHizaQuick(val) {
+      document.querySelectorAll('.hiza-quick-btn').forEach(btn => {
+        btn.classList.toggle('active', parseFloat(btn.dataset.amt) === val);
+      });
+    }
+
+    async function submitHizaRecord(type) {
+      const amtEl = document.getElementById('hiza-amount-input');
+      const memoEl = document.getElementById('hiza-memo-input');
+      let raw = parseFloat(amtEl.value);
+      let amount = isNaN(raw) ? 1 : roundHalf(raw);
+      if (amount < 0.5) amount = 0.5;
+      if (amount > 999) amount = 999;
+      const memo = memoEl.value.trim();
+
+      if (type === 'use' && Math.round(amount * 10) > Math.round(hizaData.balance * 10)) {
+        playBoulderEffect();
+        showToast(`残高不足です（現在の残高：${hizaData.balance}枚）`);
+        return;
+      }
+
+      const tempId = 'hz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      hizaData.history.unshift({
+        id: tempId, timestamp: nowFormatted(), actor: appData.currentUser,
+        type, amount, delta: type === 'add' ? amount : -amount, memo
+      });
+      recalcHizaTotals();
+      if (!hizaBackendReady) saveHizaLocal();
+      memoEl.value = '';
+      amtEl.value = '1';
+      updateHizaQuick(1);
+      renderHiza();
+      pulseHizaCard();
+
+      if (type === 'add') playJackpotEffect(amount);
+      else playTearEffect(amount, 'hizamakura');
+
+      if (!hizaBackendReady) return;
+
+      pendingOps++;
+      updateSyncBadge();
+      try {
+        const json = await postApi({ action: 'add', ticketType: 'hizamakura', id: tempId, type, amount, memo });
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        if (!json.ok) {
+          hizaData.history = hizaData.history.filter(h => h.id !== tempId);
+          if (json.data) applyHizaFromServer(json.data);
+          else recalcHizaTotals();
+          renderHiza();
+          if (json.error === 'INSUFFICIENT_BALANCE') {
+            playBoulderEffect();
+            showToast('残高不足のため取り消されました');
+          } else {
+            showToast('保存に失敗したため元に戻しました');
+          }
+          return;
+        }
+        if (pendingOps === 0 && json.data) {
+          applyHizaFromServer(json.data);
+          renderHiza();
+        }
+      } catch (e) {
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        hizaData.history = hizaData.history.filter(h => h.id !== tempId);
+        recalcHizaTotals();
+        renderHiza();
+        showToast('通信エラーのため元に戻しました');
+      }
+    }
+
+    document.getElementById('btn-hiza-refresh').addEventListener('click', () => fetchState(true));
+    document.getElementById('btn-hiza-dec').addEventListener('click', () => {
+      const el = document.getElementById('hiza-amount-input');
+      const cur = parseFloat(el.value);
+      const base = isNaN(cur) ? 1 : cur;
+      const n = Math.max(0.5, roundHalf(base - 0.5));
+      el.value = String(n); updateHizaQuick(n);
+    });
+    document.getElementById('btn-hiza-inc').addEventListener('click', () => {
+      const el = document.getElementById('hiza-amount-input');
+      const cur = parseFloat(el.value);
+      const base = isNaN(cur) ? 0.5 : cur;
+      const n = Math.min(999, roundHalf(base + 0.5));
+      el.value = String(n); updateHizaQuick(n);
+    });
+    document.getElementById('hiza-amount-input').addEventListener('input', e => updateHizaQuick(parseFloat(e.target.value)));
+    document.querySelectorAll('.hiza-quick-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = parseFloat(btn.dataset.amt);
+        document.getElementById('hiza-amount-input').value = String(v);
+        updateHizaQuick(v);
+      });
+    });
+    document.getElementById('btn-hiza-add').addEventListener('click', () => submitHizaRecord('add'));
+    document.getElementById('btn-hiza-use').addEventListener('click', () => submitHizaRecord('use'));
+    document.querySelectorAll('.hiza-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => { hizaFilter = btn.dataset.filter; renderHiza(); });
+    });
+    document.getElementById('hiza-hist-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-hiza-del-id]');
+      if (!btn) return;
+      const target = hizaData.history.find(h => h.id === btn.dataset.hizaDelId);
+      if (!target) return;
+      pendingDeleteId = target.id;
+      pendingDeleteKind = 'hizamakura';
+      document.getElementById('del-desc').textContent =
+        `${target.timestamp} の「${target.actor}が 膝枕チケ ${target.amount}枚 ${target.type === 'add' ? '追加' : '使用'}」を削除します。残高も自動で再計算されます。`;
+      document.getElementById('del-modal').classList.add('show');
+    });
+
+    /* === フロートグラス・タブ切替 === */
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+      });
+      const pill = document.getElementById('glass-pill');
+      document.querySelectorAll('.glass-tab').forEach(btn => {
+        const match = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', match);
+        if (match && pill) {
+          pill.style.transform = `translateX(${Number(btn.dataset.index) * 100}%)`;
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+    document.querySelectorAll('.glass-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    /* === Plus プラン スライドアップシート === */
+    const plusBackdrop = document.getElementById('plus-sheet-backdrop');
+    const planToggle = document.getElementById('plan-toggle');
+    const planCompareCard = document.getElementById('plan-compare-card');
+    const planCompareBanner = document.getElementById('plan-compare-banner');
+    const plusCtaBtn = document.getElementById('btn-plus-cta');
+
+    function setSelectedPlan(plan) {
+      selectedPlan = plan;
+      const isPlus = plan === 'plus';
+      planToggle.classList.toggle('is-plus', isPlus);
+      planToggle.querySelectorAll('.plan-toggle-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.plan === plan);
+      });
+      planCompareCard.classList.toggle('sel-plus', isPlus);
+      planCompareCard.classList.toggle('sel-free', !isPlus);
+      planCompareBanner.classList.toggle('is-free', !isPlus);
+      planCompareBanner.textContent = isPlus
+        ? 'Plus なら、ほっぺ外出中も解禁＆毎月チケット付き'
+        : '現在はフリープランをご利用中です';
+      plusCtaBtn.classList.toggle('is-current', !isPlus);
+      plusCtaBtn.textContent = isPlus
+        ? 'マサチケ2枚でアップグレードする'
+        : '現在のプラン（フリー）';
+    }
+
+    function openPlusSheet() {
+      setSelectedPlan('plus');
+      plusBackdrop.classList.add('show');
+      plusBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closePlusSheet() {
+      plusBackdrop.classList.remove('show');
+      plusBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('btn-open-plus').addEventListener('click', openPlusSheet);
+    document.getElementById('btn-close-plus').addEventListener('click', closePlusSheet);
+    plusBackdrop.addEventListener('click', e => {
+      if (e.target === plusBackdrop) closePlusSheet();
+    });
+    planToggle.querySelectorAll('.plan-toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => setSelectedPlan(btn.dataset.plan));
+    });
+    plusCtaBtn.addEventListener('click', () => {
+      if (selectedPlan !== 'plus') return;
+      if (Math.round(appData.balance * 10) < 20) {
+        closePlusSheet();
+        playBoulderEffect();
+        showToast(`マサチケ残高が不足しています（現在：${appData.balance}枚 / 必要：2枚）`);
+        return;
+      }
+      closePlusSheet();
+      showToast('Plusアップグレード機能は準備中です（マサチケ2枚必要）');
     });
 
     fetchState();
