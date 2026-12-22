@@ -2770,12 +2770,6 @@
     });
     plusCtaBtn.addEventListener('click', async () => {
       if (selectedPlan !== 'plus' || appData.plan === 'plus' || plusUpgrading) return;
-      if (Math.round(appData.balance * 10) < 20) {
-        closePlusSheet();
-        playBoulderEffect();
-        showToast(`マサチケ残高が不足しています（現在：${appData.balance}枚 / 初月必要：2枚）`);
-        return;
-      }
       plusUpgrading = true;
       setSelectedPlan('plus');
       pendingOps++;
@@ -2793,11 +2787,7 @@
             renderHiza();
           }
           setSelectedPlan('plus');
-          if (json.error === 'INSUFFICIENT_BALANCE') {
-            closePlusSheet();
-            playBoulderEffect();
-            showToast('マサチケ残高が不足しています（初月必要：2枚）');
-          } else if (json.error === 'ALREADY_PLUS') {
+          if (json.error === 'ALREADY_PLUS') {
             closePlusSheet();
             showToast('すでにマサチケPlusに加入済みです');
           } else if (json.error === 'UNKNOWN_ACTION') {
@@ -2815,8 +2805,7 @@
           renderHiza();
         }
         closePlusSheet();
-        playJackpotEffect(2);
-        showToast('マサチケPlusに加入しました！（マサチケ2枚を使用）');
+        showToast('マサチケPlusに加入しました！');
       } catch (e) {
         pendingOps = Math.max(0, pendingOps - 1);
         updateSyncBadge();
