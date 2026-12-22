@@ -1595,8 +1595,8 @@
         </table>
       </div>
 
-      <button id="btn-plus-cta" type="button" class="btn-plus-cta">マサチケ2枚でアップグレードする</button>
-      <p class="plus-sheet-note">月ごとに自動更新されます。いつでも解約できます。</p>
+      <button id="btn-plus-cta" type="button" class="btn-plus-cta">初月マサチケ2枚でアップグレードする</button>
+      <p class="plus-sheet-note">初月のみ2枚、2ヶ月目からは通常料金（毎月4枚）で自動更新されます。いつでも解約できます。</p>
     </div>
   </div>
 
@@ -2720,7 +2720,7 @@
         : '現在はフリープランをご利用中です';
       plusCtaBtn.classList.toggle('is-current', !isPlus);
       plusCtaBtn.textContent = isPlus
-        ? 'マサチケ2枚でアップグレードする'
+        ? '初月マサチケ2枚でアップグレードする'
         : '現在のプラン（フリー）';
     }
 
@@ -2748,11 +2748,11 @@
       if (Math.round(appData.balance * 10) < 20) {
         closePlusSheet();
         playBoulderEffect();
-        showToast(`マサチケ残高が不足しています（現在：${appData.balance}枚 / 必要：2枚）`);
+        showToast(`マサチケ残高が不足しています（現在：${appData.balance}枚 / 初月必要：2枚）`);
         return;
       }
       closePlusSheet();
-      showToast('Plusアップグレード機能は準備中です（マサチケ2枚必要）');
+      showToast('Plusアップグレード機能は準備中です（初月2枚・2ヶ月目以降4枚）');
     });
 
     fetchState();
