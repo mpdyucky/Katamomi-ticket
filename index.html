@@ -959,9 +959,13 @@
     .ticket-card.hiza {
       background-color: #463D6E;
       background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='54' viewBox='0 0 120 54'%3E%3Ctext x='116' y='40' text-anchor='end' font-family='-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif' font-size='34' font-weight='800' font-style='italic' letter-spacing='1.5' fill='%23F6F3FC' fill-opacity='0.15'%3ELite%3C/text%3E%3C/svg%3E"),
         radial-gradient(ellipse at 20% 14%, rgba(226, 218, 255, 0.22) 0%, transparent 56%),
         radial-gradient(ellipse at 85% 86%, rgba(24, 18, 52, 0.36) 0%, transparent 60%),
         linear-gradient(156deg, #5F548F 0%, #483E73 52%, #342B59 100%);
+      background-repeat: no-repeat, no-repeat, no-repeat, no-repeat;
+      background-position: right 22px top 48px, center, center, center;
+      background-size: 120px 54px, 100% 100%, 100% 100%, 100% 100%;
       color: #F6F3FC;
       border: 1px solid rgba(36, 28, 72, 0.42);
       box-shadow:
@@ -1488,13 +1492,13 @@
             <span id="account-user-dot" class="dot dot-o"></span>
             <span id="account-user-name">確認中...</span>
           </div>
-          <p class="account-plan-text">加入中プラン：フリープラン</p>
+          <p id="account-plan-text" class="account-plan-text">加入中プラン：フリープラン</p>
         </div>
       </div>
 
       <div class="plus-promo-card">
-        <h2 class="plus-promo-title">マサチケをもっと活用</h2>
-        <p class="plus-promo-desc">利用上限を増やし、特別なメニューにアクセスできます。</p>
+        <h2 id="plus-promo-title" class="plus-promo-title">マサチケをもっと活用</h2>
+        <p id="plus-promo-desc" class="plus-promo-desc">利用上限を増やし、特別なメニューにアクセスできます。</p>
         <button id="btn-open-plus" type="button" class="btn-plus-entry">Plus に加入する</button>
       </div>
     </div>
@@ -1628,7 +1632,8 @@
     let filter = 'all';
     let hizaFilter = 'all';
     let activeTab = 'masachike';
-    let appData = { currentUser: '確認中...', balance: 0, totalAdded: 0, totalUsed: 0, history: [] };
+    let appData = { currentUser: '確認中...', plan: 'free', balance: 0, totalAdded: 0, totalUsed: 0, history: [] };
+    let plusUpgrading = false;
     let hizaData = { balance: 0, totalAdded: 0, totalUsed: 0, history: [] };
     let hizaBackendReady = false;
     const HIZA_LOCAL_KEY = 'katamomi_hizamakura_local_v1';
@@ -1700,8 +1705,21 @@
 
       const accNameEl = document.getElementById('account-user-name');
       const accDotEl = document.getElementById('account-user-dot');
+      const accPlanEl = document.getElementById('account-plan-text');
+      const promoTitleEl = document.getElementById('plus-promo-title');
+      const promoDescEl = document.getElementById('plus-promo-desc');
+      const openPlusBtn = document.getElementById('btn-open-plus');
+      const isPlusMember = appData.plan === 'plus';
       if (accNameEl) accNameEl.textContent = appData.currentUser;
       if (accDotEl) accDotEl.className = 'dot ' + dotClassFor(appData.currentUser);
+      if (accPlanEl) accPlanEl.textContent = isPlusMember ? '加入中プラン：Plusプラン' : '加入中プラン：フリープラン';
+      if (promoTitleEl) promoTitleEl.textContent = isPlusMember ? 'マサチケ Plus 加入中' : 'マサチケをもっと活用';
+      if (promoDescEl) {
+        promoDescEl.textContent = isPlusMember
+          ? '毎月1日にマサチケ4枚・膝枕チケ2枚が自動で追加されます。'
+          : '利用上限を増やし、特別なメニューにアクセスできます。';
+      }
+      if (openPlusBtn) openPlusBtn.textContent = isPlusMember ? 'プラン詳細を見る' : 'Plus に加入する';
 
       document.querySelectorAll('#tab-masachike .filter-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.filter === filter);
@@ -2718,10 +2736,17 @@
       planCompareBanner.textContent = isPlus
         ? 'Plus なら、ほっぺ外出中も解禁＆毎月チケット付き'
         : '現在はフリープランをご利用中です';
-      plusCtaBtn.classList.toggle('is-current', !isPlus);
-      plusCtaBtn.textContent = isPlus
-        ? '初月マサチケ2枚でアップグレードする'
-        : '現在のプラン（フリー）';
+      const isPlusMember = appData.plan === 'plus';
+      const isCurrent = isPlus ? isPlusMember : !isPlusMember;
+      plusCtaBtn.classList.toggle('is-current', isCurrent || plusUpgrading);
+      plusCtaBtn.disabled = isCurrent || plusUpgrading;
+      if (plusUpgrading) {
+        plusCtaBtn.textContent = 'アップグレード処理中...';
+      } else if (isPlus) {
+        plusCtaBtn.textContent = isPlusMember ? '加入済みのプラン（Plus）' : '初月マサチケ2枚でアップグレードする';
+      } else {
+        plusCtaBtn.textContent = isPlusMember ? 'フリープラン' : '現在のプラン（フリー）';
+      }
     }
 
     function openPlusSheet() {
@@ -2743,16 +2768,62 @@
     planToggle.querySelectorAll('.plan-toggle-btn').forEach(btn => {
       btn.addEventListener('click', () => setSelectedPlan(btn.dataset.plan));
     });
-    plusCtaBtn.addEventListener('click', () => {
-      if (selectedPlan !== 'plus') return;
+    plusCtaBtn.addEventListener('click', async () => {
+      if (selectedPlan !== 'plus' || appData.plan === 'plus' || plusUpgrading) return;
       if (Math.round(appData.balance * 10) < 20) {
         closePlusSheet();
         playBoulderEffect();
         showToast(`マサチケ残高が不足しています（現在：${appData.balance}枚 / 初月必要：2枚）`);
         return;
       }
-      closePlusSheet();
-      showToast('Plusアップグレード機能は準備中です（初月2枚・2ヶ月目以降4枚）');
+      plusUpgrading = true;
+      setSelectedPlan('plus');
+      pendingOps++;
+      updateSyncBadge();
+      try {
+        const json = await postApi({ action: 'upgrade_plus' });
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        plusUpgrading = false;
+        if (!json.ok) {
+          if (json.data) {
+            appData = json.data;
+            applyHizaFromServer(json.data);
+            render();
+            renderHiza();
+          }
+          setSelectedPlan('plus');
+          if (json.error === 'INSUFFICIENT_BALANCE') {
+            closePlusSheet();
+            playBoulderEffect();
+            showToast('マサチケ残高が不足しています（初月必要：2枚）');
+          } else if (json.error === 'ALREADY_PLUS') {
+            closePlusSheet();
+            showToast('すでにマサチケPlusに加入済みです');
+          } else if (json.error === 'UNKNOWN_ACTION') {
+            closePlusSheet();
+            showToast('GAS（コード.gs）の更新後に加入できます');
+          } else {
+            showToast('アップグレードに失敗しました');
+          }
+          return;
+        }
+        if (json.data) {
+          appData = json.data;
+          applyHizaFromServer(json.data);
+          render();
+          renderHiza();
+        }
+        closePlusSheet();
+        playJackpotEffect(2);
+        showToast('マサチケPlusに加入しました！（マサチケ2枚を使用）');
+      } catch (e) {
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        plusUpgrading = false;
+        setSelectedPlan('plus');
+        showToast('通信エラーが発生しました');
+      }
     });
 
     fetchState();
