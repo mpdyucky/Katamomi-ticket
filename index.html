@@ -1031,6 +1031,91 @@
       color: #8b7a71;
       line-height: 1.35;
     }
+    .reward-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .reward-limit-tag {
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #f3effa;
+      color: #534684;
+      border: 1px solid #e1d9f2;
+      white-space: nowrap;
+    }
+    .reward-card.is-redeemed {
+      background: #f2f0ee;
+      border-color: #e2deda;
+      box-shadow: none;
+      cursor: default;
+    }
+    .reward-card.is-redeemed:active {
+      transform: none;
+      box-shadow: none;
+    }
+    .reward-card.is-redeemed .reward-thumb img {
+      filter: grayscale(100%) contrast(0.86) brightness(0.95);
+      opacity: 0.70;
+    }
+    .reward-card.is-redeemed .reward-title { color: #7a736e; }
+    .reward-card.is-redeemed .reward-sub { color: #a09892; }
+    .reward-card.is-redeemed .reward-limit-tag {
+      background: #e6e3e0;
+      border-color: #d7d3cf;
+      color: #7e7772;
+    }
+    .reward-redeemed-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #e6e2df;
+      color: #6f6863;
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .reward-redeemed-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .reward-redeemed-ribbon {
+      width: 132%;
+      padding: 8px 0;
+      background: rgba(255, 253, 250, 0.84);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+      color: #c0392b;
+      transform: rotate(-10deg);
+      border-top: 2px dashed rgba(192, 57, 43, 0.85);
+      border-bottom: 2px dashed rgba(192, 57, 43, 0.85);
+      box-shadow: 0 4px 16px rgba(44, 36, 32, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .reward-redeemed-ja {
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+    }
+    .reward-redeemed-en {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      opacity: 0.78;
+    }
     .cost-chip {
       display: inline-flex;
       align-items: center;
@@ -3592,6 +3677,7 @@
         sub: 'オリジナル名入れ専用スタンド',
         ticketType: 'hizamakura',
         cost: 2,
+        oneTime: true,
         image: 'reward-ticket-station.webp',
         desc: 'お好きな名前を入れたオリジナル仕様のチケットステーションと交換できます。デスクやリビングに置いて、紙のチケットを飾ったり保管したりして楽しめます。'
       },
@@ -3634,6 +3720,13 @@
       return ticketType === 'hizamakura' ? hizaData.balance : appData.balance;
     }
 
+    function isRewardRedeemed(item) {
+      if (!item || !item.oneTime) return false;
+      const hist = item.ticketType === 'hizamakura' ? hizaData.history : appData.history;
+      const marker = `${item.name}と引き換え`;
+      return Array.isArray(hist) && hist.some(h => h.type === 'use' && String(h.memo || '').includes(marker));
+    }
+
     function renderToday() {
       const balChip = document.getElementById('today-balance-chip');
       if (balChip) {
@@ -3641,19 +3734,38 @@
       }
       const listEl = document.getElementById('today-reward-list');
       if (listEl) {
-        listEl.innerHTML = TODAY_REWARDS.map(item => `
-          <button type="button" class="reward-card" data-reward-id="${esc(item.id)}">
-            <div class="reward-thumb">
-              <img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy">
-            </div>
-            <div class="reward-body">
-              <div class="reward-info">
-                <p class="reward-title">${esc(item.name)}</p>
-                <p class="reward-sub">${esc(item.sub)}</p>
+        const ordered = [...TODAY_REWARDS].sort((a, b) => {
+          const aDone = isRewardRedeemed(a) ? 1 : 0;
+          const bDone = isRewardRedeemed(b) ? 1 : 0;
+          return aDone - bDone;
+        });
+        listEl.innerHTML = ordered.map(item => {
+          const done = isRewardRedeemed(item);
+          const limitHtml = item.oneTime ? `<span class="reward-limit-tag">1回限定</span>` : '';
+          const ribbonHtml = done
+            ? `<div class="reward-redeemed-wrap" aria-hidden="true"><div class="reward-redeemed-ribbon"><span class="reward-redeemed-ja">引換済</span><span class="reward-redeemed-en">REDEEMED</span></div></div>`
+            : '';
+          const rightHtml = done
+            ? `<span class="reward-redeemed-pill">引換済</span>`
+            : rewardCostBadgeHtml(item);
+          return `
+            <button type="button" class="reward-card ${done ? 'is-redeemed' : ''}" data-reward-id="${esc(item.id)}" ${done ? 'aria-disabled="true"' : ''}>
+              <div class="reward-thumb">
+                <img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy">
+                ${ribbonHtml}
               </div>
-              ${rewardCostBadgeHtml(item)}
-            </div>
-          </button>`).join('');
+              <div class="reward-body">
+                <div class="reward-info">
+                  <div class="reward-title-line">
+                    <p class="reward-title">${esc(item.name)}</p>
+                    ${limitHtml}
+                  </div>
+                  <p class="reward-sub">${esc(item.sub)}</p>
+                </div>
+                ${rightHtml}
+              </div>
+            </button>`;
+        }).join('');
       }
       if (activeRewardId) updateRewardSheetState();
     }
@@ -3688,6 +3800,10 @@
     function openRewardSheet(rewardId) {
       const item = TODAY_REWARDS.find(r => r.id === rewardId);
       if (!item) return;
+      if (isRewardRedeemed(item)) {
+        showToast('この商品は引き換え済みです');
+        return;
+      }
       activeRewardId = item.id;
       const imgEl = document.getElementById('reward-sheet-img');
       imgEl.src = item.image;
@@ -3719,6 +3835,11 @@
     async function redeemActiveReward() {
       const item = TODAY_REWARDS.find(r => r.id === activeRewardId);
       if (!item || rewardRedeeming) return;
+      if (isRewardRedeemed(item)) {
+        closeRewardSheet();
+        showToast('この商品は引き換え済みです');
+        return;
+      }
 
       const isHiza = item.ticketType === 'hizamakura';
       const bal = getBalanceForTicketType(item.ticketType);
