@@ -994,6 +994,58 @@
       border-color: rgba(24, 18, 52, 0.26);
       box-shadow: inset 0 2px 5px rgba(20, 14, 46, 0.28), 0 1px 0 rgba(232, 224, 255, 0.18);
     }
+    /* === 膝枕チケ Plus限定：物理ベース異方性ヘアライン金属（Ward BRDF + Fresnel） === */
+    .hiza-card-stage {
+      perspective: 960px;
+      margin-bottom: 16px;
+    }
+    .hiza-card-stage .ticket-card-shell {
+      margin-bottom: 0;
+    }
+    .ticket-card-shell.hiza.is-plus-metal {
+      transform: rotateX(var(--hiza-rx, 0deg)) rotateY(var(--hiza-ry, 0deg));
+      transform-style: preserve-3d;
+      will-change: transform;
+      filter: drop-shadow(var(--hiza-shx, 0px) var(--hiza-shy, 14px) 24px rgba(34, 26, 68, 0.36)) drop-shadow(0 3px 6px rgba(18, 12, 42, 0.20));
+    }
+    .ticket-card.hiza.is-plus-metal {
+      background: #2f2754;
+      border: 1px solid rgba(235, 228, 255, 0.34);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, var(--hiza-rim-t, 0.45)),
+        inset 0 -1.5px 2px rgba(14, 10, 34, 0.58),
+        inset 1px 0 1px rgba(236, 230, 255, var(--hiza-rim-l, 0.24)),
+        inset -1px 0 1px rgba(236, 230, 255, var(--hiza-rim-r, 0.20));
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    /* Plus時はCSSリネン柄をオフにして物理金属キャンバス＋レーザー刻印Lite柄を表示 */
+    .ticket-card.hiza.is-plus-metal::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='196' height='92' viewBox='0 0 196 92'%3E%3Ctext x='204' y='72' text-anchor='end' font-family='-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif' font-size='76' font-weight='900' letter-spacing='-2' fill='%23F6F3FC' fill-opacity='0.14'%3ELite%3C/text%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0 top 26px;
+      background-size: 196px 92px;
+      mix-blend-mode: overlay;
+      opacity: 1;
+      z-index: 1;
+    }
+    .hiza-metal-canvas {
+      display: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ticket-card.hiza.is-plus-metal .hiza-metal-canvas {
+      display: block;
+    }
+    .ticket-card.hiza.is-plus-metal > *:not(.hiza-metal-canvas) {
+      position: relative;
+      z-index: 2;
+    }
     .quick-btn.hiza.active { background: #ece8f6; color: #4e447d; }
     .btn-use.hiza {
       background: linear-gradient(135deg, #6b5fa0, #4b417a);
@@ -1418,8 +1470,10 @@
         シート側の膝枕チケ対応が未反映のため、現在は端末内プレビューとして保存しています。
       </div>
 
+      <div id="hiza-card-stage" class="hiza-card-stage">
       <div id="hiza-card-shell" class="ticket-card-shell hiza">
         <div id="hiza-card" class="ticket-card hiza">
+          <canvas id="hiza-metal-canvas" class="hiza-metal-canvas" aria-hidden="true"></canvas>
           <div class="ticket-top">
             <span>現在の膝枕チケット残高</span>
             <button id="btn-hiza-refresh" type="button" class="ticket-refresh-btn">更新</button>
@@ -1440,6 +1494,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
 
       <div class="card">
@@ -2547,6 +2602,17 @@
     }
 
     function renderHiza() {
+      const isPlusMetal = appData.plan === 'plus';
+      const hizaShellEl = document.getElementById('hiza-card-shell');
+      const hizaCardEl = document.getElementById('hiza-card');
+      if (hizaShellEl) hizaShellEl.classList.toggle('is-plus-metal', isPlusMetal);
+      if (hizaCardEl) hizaCardEl.classList.toggle('is-plus-metal', isPlusMetal);
+      if (!isPlusMetal && hizaShellEl) {
+        hizaShellEl.style.removeProperty('--hiza-rx');
+        hizaShellEl.style.removeProperty('--hiza-ry');
+      } else if (typeof window.__requestHizaMetalRender === 'function') {
+        window.__requestHizaMetalRender();
+      }
       document.getElementById('hiza-balance-value').textContent = hizaData.balance;
       document.getElementById('hiza-total-added').textContent = hizaData.totalAdded;
       document.getElementById('hiza-total-used').textContent = hizaData.totalUsed;
@@ -2814,6 +2880,285 @@
         showToast('通信エラーが発生しました');
       }
     });
+
+
+    /* === 膝枕チケ Plus限定：物理ベース異方性ヘアライン金属（Ward BRDF + Fresnel + 環境反射） === */
+    (function initHizaPlusMetal() {
+      const stage = document.getElementById('hiza-card-stage');
+      const shell = document.getElementById('hiza-card-shell');
+      const card = document.getElementById('hiza-card');
+      const mCanvas = document.getElementById('hiza-metal-canvas');
+      if (!stage || !shell || !card || !mCanvas) return;
+
+      const mCtx = mCanvas.getContext('2d', { alpha: false });
+      const W = 192;
+      const H = 112;
+      mCanvas.width = W;
+      mCanvas.height = H;
+      const imgData = mCtx.createImageData(W, H);
+      const px = imgData.data;
+
+      // 物理的なヘアライン研磨溝（ブラシ方向：わずかに傾いた水平 8deg）
+      const brushAngle = 8 * Math.PI / 180;
+      const cosB = Math.cos(brushAngle);
+      const sinB = Math.sin(brushAngle);
+      const grainPerturb = new Float32Array(W * H);
+      const grainAlbed = new Float32Array(W * H);
+
+      function hash1(n) {
+        const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+        return s - Math.floor(s);
+      }
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          // ブラシ方向に伸びた極細スクラッチ座標
+          const u = x * cosB + y * sinB;
+          const v = -x * sinB + y * cosB;
+          const rowIdx = Math.floor(v * 1.85);
+          const streakA = hash1(rowIdx * 1.37);
+          const streakB = hash1(Math.floor(v * 3.7) * 2.13);
+          const along = Math.sin(u * 0.045 + streakA * 6.283) * 0.5 + 0.5;
+          const fine = (streakA * 0.65 + streakB * 0.35 - 0.5);
+          const idx = y * W + x;
+          // 微小法線ゆらぎ（ヘアラインの溝が光を異方性散乱させる）
+          grainPerturb[idx] = fine * 0.085 + (along - 0.5) * 0.025;
+          grainAlbed[idx] = 1.0 + fine * 0.095;
+        }
+      }
+
+      // 固定ワールド空間の光源（天井ソフトライト + 斜め横の窓光）
+      function norm3(x, y, z) {
+        const l = Math.hypot(x, y, z) || 1;
+        return [x / l, y / l, z / l];
+      }
+      const L1 = norm3(-0.28, -0.58, 1.0); // 主光源：上やや左の室内灯
+      const L2 = norm3(0.72, 0.34, 0.78);  // 補助光：右下の環境反射
+
+      // ベースカラー：現行膝枕チケのディープインディゴ・プラム
+      const baseR = 64, baseG = 54, baseB = 108;
+      // 金属スペキュラ色（アルマイト・ラベンダーシルバー）
+      const specR = 232, specG = 224, specB = 255;
+
+      // Ward 異方性ラフネス（ブラシ方向は広く、直交方向は鋭く反射）
+      const alphaT = 0.34;
+      const alphaB = 0.105;
+      const invAT2 = 1 / (alphaT * alphaT);
+      const invAB2 = 1 / (alphaB * alphaB);
+
+      // スプリングダンパー状態（傾き角度：ラジアン）
+      let curRx = 0, curRy = 0;
+      let velRx = 0, velRy = 0;
+      let targetRx = 0, targetRy = 0;
+      let touching = false;
+      let needsRender = true;
+
+      function renderMetal(rx, ry) {
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+
+        // 回転行列 R = Ry * Rx の基底ベクトル（カード平面のローカル軸 → ワールド空間）
+        // X軸（右）
+        const ux = cy,       uy = 0,   uz = -sy;
+        // Y軸（下）
+        const vx = sy * sx,  vy = cx,  vz = cy * sx;
+        // Z軸（法線 N）
+        const nx0 = sy * cx, ny0 = -sx, nz0 = cy * cx;
+
+        // ブラシ接線 T / 従接線 B（カード平面上で8度回転）
+        const tx = ux * cosB + vx * sinB;
+        const ty = uy * cosB + vy * sinB;
+        const tz = uz * cosB + vz * sinB;
+
+        const bx = -ux * sinB + vx * cosB;
+        const by = -uy * sinB + vy * cosB;
+        const bz = -uz * sinB + vz * cosB;
+
+        // 視点 E = (0, 0, camZ)（スマホを見る距離感：カード幅の約2.3倍）
+        const camZ = 2.35;
+        const halfW = 0.85;
+        const halfH = 0.50;
+
+        for (let y = 0; y < H; y++) {
+          const pyLocal = ((y / (H - 1)) * 2 - 1) * halfH;
+          for (let x = 0; x < W; x++) {
+            const pxLocal = ((x / (W - 1)) * 2 - 1) * halfW;
+            const idx = y * W + x;
+
+            // ピクセルのワールド3D座標 P
+            const wx = ux * pxLocal + vx * pyLocal;
+            const wy = uy * pxLocal + vy * pyLocal;
+            const wz = uz * pxLocal + vz * pyLocal;
+
+            // 視点ベクトル V = normalize(E - P)（各ピクセルで異なるリアルなパース）
+            const vdx = -wx, vdy = -wy, vdz = camZ - wz;
+            const vLen = Math.hypot(vdx, vdy, vdz) || 1;
+            const vnx = vdx / vLen, vny = vdy / vLen, vnz = vdz / vLen;
+
+            // ヘアライン溝による微小法線摂動
+            const gp = grainPerturb[idx];
+            let nnx = nx0 + bx * gp;
+            let nny = ny0 + by * gp;
+            let nnz = nz0 + bz * gp;
+            const nLen = Math.hypot(nnx, nny, nnz) || 1;
+            nnx /= nLen; nny /= nLen; nnz /= nLen;
+
+            const NdotV = Math.max(0.05, nnx * vnx + nny * vny + nnz * vnz);
+
+            // 反射ベクトル R = 2(N・V)N - V（環境マップの天井〜床グラデーションをサンプリング）
+            const rfy = 2 * NdotV * nny - vny;
+            const rfz = 2 * NdotV * nnz - vnz;
+            // 天井が明るく、水平線付近に帯状のハイライト、下が深い影
+            const sky = Math.max(0, Math.min(1, 0.5 - rfy * 0.72));
+            const horizonBand = Math.exp(-Math.pow((rfy + 0.14) * 4.4, 2)) * 0.34;
+            const envLight = 0.42 + sky * 0.52 + horizonBand + Math.max(0, rfz) * 0.12;
+
+            // Schlick Fresnel（アルマイト金属のグレージング反射）
+            const oneMinusNV = 1 - NdotV;
+            const fresnel = 0.24 + 0.76 * (oneMinusNV * oneMinusNV * oneMinusNV * oneMinusNV * oneMinusNV);
+
+            // 主光源 L1 の Ward 異方性スペキュラ
+            const NdotL1 = Math.max(0.0, nnx * L1[0] + nny * L1[1] + nnz * L1[2]);
+            let spec1 = 0;
+            if (NdotL1 > 0.001) {
+              const hx = L1[0] + vnx, hy = L1[1] + vny, hz = L1[2] + vnz;
+              const hLen = Math.hypot(hx, hy, hz) || 1;
+              const hnx = hx / hLen, hny = hy / hLen, hnz = hz / hLen;
+              const HdotN = Math.max(0.001, hnx * nnx + hny * nny + hnz * nnz);
+              const HdotT = hnx * tx + hny * ty + hnz * tz;
+              const HdotB = hnx * bx + hny * by + hnz * bz;
+              const expo = -2.0 * (HdotT * HdotT * invAT2 + HdotB * HdotB * invAB2) / (1.0 + HdotN);
+              spec1 = Math.exp(expo) * Math.sqrt(NdotL1 / NdotV) * 0.78;
+            }
+
+            // 補助光源 L2 の Ward 異方性スペキュラ
+            const NdotL2 = Math.max(0.0, nnx * L2[0] + nny * L2[1] + nnz * L2[2]);
+            let spec2 = 0;
+            if (NdotL2 > 0.001) {
+              const hx = L2[0] + vnx, hy = L2[1] + vny, hz = L2[2] + vnz;
+              const hLen = Math.hypot(hx, hy, hz) || 1;
+              const hnx = hx / hLen, hny = hy / hLen, hnz = hz / hLen;
+              const HdotN = Math.max(0.001, hnx * nnx + hny * nny + hnz * nnz);
+              const HdotT = hnx * tx + hny * ty + hnz * tz;
+              const HdotB = hnx * bx + hny * by + hnz * bz;
+              const expo = -2.0 * (HdotT * HdotT * invAT2 + HdotB * HdotB * invAB2) / (1.0 + HdotN);
+              spec2 = Math.exp(expo) * Math.sqrt(NdotL2 / NdotV) * 0.34;
+            }
+
+            const albedo = grainAlbed[idx];
+            const diffuse = (0.38 + NdotL1 * 0.56 + NdotL2 * 0.16) * envLight * albedo;
+            const totalSpec = (spec1 + spec2) * (0.65 + fresnel * 0.75) * albedo;
+
+            // 金属は鏡面反射にも地の色（インディゴ・プラム）がわずかに乗る
+            let r = baseR * diffuse + (specR * 0.78 + baseR * 0.22) * totalSpec;
+            let g = baseG * diffuse + (specG * 0.78 + baseG * 0.22) * totalSpec;
+            let b = baseB * diffuse + (specB * 0.78 + baseB * 0.22) * totalSpec;
+
+            // 緩やかなトーンマッピング（白飛びを防ぎつつ金属の艶を維持）
+            r = r / (1 + r / 360);
+            g = g / (1 + g / 360);
+            b = b / (1 + b / 360);
+
+            const p = idx * 4;
+            px[p]     = r > 255 ? 255 : (r < 0 ? 0 : r);
+            px[p + 1] = g > 255 ? 255 : (g < 0 ? 0 : g);
+            px[p + 2] = b > 255 ? 255 : (b < 0 ? 0 : b);
+            px[p + 3] = 255;
+          }
+        }
+        mCtx.putImageData(imgData, 0, 0);
+
+        // 3Dチルト＆エッジ反射・ドロップシャドウを物理角度に同期
+        const degX = rx * 180 / Math.PI;
+        const degY = ry * 180 / Math.PI;
+        shell.style.setProperty('--hiza-rx', degX.toFixed(2) + 'deg');
+        shell.style.setProperty('--hiza-ry', degY.toFixed(2) + 'deg');
+        shell.style.setProperty('--hiza-shx', (-degY * 0.9).toFixed(1) + 'px');
+        shell.style.setProperty('--hiza-shy', (14 + degX * 0.7).toFixed(1) + 'px');
+        card.style.setProperty('--hiza-rim-t', Math.max(0.18, Math.min(0.82, 0.45 + rx * 1.4)).toFixed(2));
+        card.style.setProperty('--hiza-rim-l', Math.max(0.12, Math.min(0.68, 0.24 - ry * 1.2)).toFixed(2));
+        card.style.setProperty('--hiza-rim-r', Math.max(0.12, Math.min(0.68, 0.20 + ry * 1.2)).toFixed(2));
+      }
+
+      // 物理的な押し込み傾き：右を押すと右が奥へ沈み(+ry)、下を押すと下が奥へ沈む(-rx)
+      function updateTargetFromPoint(clientX, clientY) {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
+        const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
+        const maxRad = 18 * Math.PI / 180;
+        targetRx = -ny * maxRad;
+        targetRy = nx * maxRad;
+        needsRender = true;
+      }
+
+      stage.addEventListener('pointerdown', e => {
+        if (appData.plan !== 'plus' || e.target.closest('button')) return;
+        touching = true;
+        if (stage.setPointerCapture) {
+          try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        updateTargetFromPoint(e.clientX, e.clientY);
+      });
+
+      stage.addEventListener('pointermove', e => {
+        if (appData.plan !== 'plus') return;
+        if (touching || e.pointerType === 'mouse') {
+          updateTargetFromPoint(e.clientX, e.clientY);
+        }
+      });
+
+      stage.addEventListener('touchstart', e => {
+        if (appData.plan !== 'plus' || e.target.closest('button')) return;
+        if (e.touches && e.touches.length === 1) e.preventDefault();
+      }, { passive: false });
+
+      stage.addEventListener('touchmove', e => {
+        if (appData.plan !== 'plus' || !touching) return;
+        e.preventDefault();
+      }, { passive: false });
+
+      function endTouch() {
+        touching = false;
+        targetRx = 0;
+        targetRy = 0;
+        needsRender = true;
+      }
+
+      stage.addEventListener('pointerup', endTouch);
+      stage.addEventListener('pointercancel', endTouch);
+      stage.addEventListener('pointerleave', () => {
+        if (!touching) {
+          targetRx = 0;
+          targetRy = 0;
+          needsRender = true;
+        }
+      });
+
+      window.__requestHizaMetalRender = () => {
+        needsRender = true;
+      };
+
+      function loop() {
+        if (appData.plan === 'plus' && activeTab === 'hizamakura') {
+          const stiffness = touching ? 0.24 : 0.10;
+          const damping = touching ? 0.64 : 0.76;
+          velRx = (velRx + (targetRx - curRx) * stiffness) * damping;
+          velRy = (velRy + (targetRy - curRy) * stiffness) * damping;
+          curRx += velRx;
+          curRy += velRy;
+
+          const moving = Math.abs(velRx) > 0.0002 || Math.abs(velRy) > 0.0002 ||
+                         Math.abs(targetRx - curRx) > 0.0004 || Math.abs(targetRy - curRy) > 0.0004;
+          if (needsRender || moving) {
+            renderMetal(curRx, curRy);
+            needsRender = false;
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
 
     fetchState();
   </script>
