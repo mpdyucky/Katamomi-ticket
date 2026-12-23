@@ -932,25 +932,414 @@
       letter-spacing: -0.01em;
     }
 
-    /* === Today Tab (Construction Icon Only) === */
-    .today-wip-wrap {
-      min-height: 60vh;
+    /* === Today Tab (Editorial Rewards) === */
+    .today-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 2px 2px 14px;
+    }
+    .today-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #2c2420;
+    }
+    .today-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8b7a71;
+    }
+    .today-balance-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px 5px 9px;
+      border-radius: 999px;
+      background: #f0ecf8;
+      border: 1px solid #dfd7f0;
+      color: #322956;
+      font-size: 12.5px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .today-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 12px;
+    }
+    .reward-card {
+      background: #fff;
+      border: 1px solid #efe5dd;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(44, 36, 32, 0.06);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.16s ease;
+      text-align: left;
+      width: 100%;
+      padding: 0;
+      font-family: inherit;
+      display: block;
+    }
+    .reward-card:active {
+      transform: scale(0.985);
+      box-shadow: 0 3px 12px rgba(44, 36, 32, 0.08);
+    }
+    .reward-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #ede4da;
+      overflow: hidden;
+      position: relative;
+    }
+    .reward-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .reward-body {
+      padding: 15px 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .reward-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .reward-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 900;
+      color: #2c2420;
+      line-height: 1.32;
+    }
+    .reward-sub {
+      margin: 3px 0 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #8b7a71;
+      line-height: 1.35;
+    }
+    .cost-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px 6px 9px;
+      border-radius: 999px;
+      color: #fbf5e9;
+      font-size: 13px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .cost-chip.masachike {
+      background: linear-gradient(145deg, #CA5E43 0%, #9F3B24 100%);
+      box-shadow: 0 3px 9px rgba(159, 59, 36, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .cost-chip.hizamakura {
+      background: linear-gradient(145deg, #564a85 0%, #3a3062 100%);
+      box-shadow: 0 3px 9px rgba(58, 48, 98, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .cost-x {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin: 0 -1px;
+    }
+    .cost-num {
+      font-size: 14.5px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+    .ticket-glyph {
+      width: 18px;
+      height: 14px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* === Today Reward Detail Slide-Up Sheet === */
+    .reward-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 14, 0.44);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      z-index: 155;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .reward-sheet-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .reward-sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      background: #fff;
+      border-radius: 28px 28px 0 0;
+      padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 -12px 38px rgba(20, 14, 10, 0.22);
+    }
+    .reward-sheet-backdrop.show .reward-sheet {
+      transform: translateY(0);
+    }
+    .reward-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #e2d8ce;
+      margin: 0 auto 14px;
+    }
+    .reward-sheet-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(244, 240, 236, 0.94);
+      color: #2c2420;
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      z-index: 2;
     }
-    .today-wip-icon {
-      width: 96px;
-      height: 96px;
+    .reward-sheet-close:active { transform: scale(0.92); }
+    .reward-sheet-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ede4da;
+      margin-bottom: 16px;
+    }
+    .reward-sheet-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .reward-sheet-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .reward-sheet-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #2c2420;
+    }
+    .reward-sheet-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: #6d5d55;
+      line-height: 1.65;
+    }
+    .reward-sheet-balance {
+      margin: 0 0 16px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background: #faf6f1;
+      border: 1px solid #efe5dd;
+      font-size: 12px;
+      font-weight: 800;
+      color: #6d5d55;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .reward-sheet-balance.short {
+      background: #fff4f1;
+      border-color: #f3cfc5;
+      color: #b43c24;
+    }
+    .reward-sheet-cta {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 18px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .reward-sheet-cta.masachike {
+      background: linear-gradient(135deg, #CA5E43 0%, #9F3B24 100%);
+      box-shadow: 0 6px 16px rgba(159, 59, 36, 0.28);
+    }
+    .reward-sheet-cta.hizamakura {
+      background: linear-gradient(135deg, #5f548f 0%, #3d3368 100%);
+      box-shadow: 0 6px 16px rgba(61, 51, 104, 0.28);
+    }
+    .reward-sheet-cta:active { transform: scale(0.98); }
+    .reward-sheet-cta:disabled {
+      opacity: 0.48;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* === Today Reward Congrats Overlay === */
+    .reward-congrats-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 36, 0.52);
+      -webkit-backdrop-filter: blur(5px);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+      z-index: 190;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .reward-congrats-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .reward-congrats-card {
+      width: 100%;
+      max-width: 340px;
+      background: #fff;
       border-radius: 28px;
-      background: #f4ece3;
-      border: 1px solid #e7d9cc;
+      padding: 26px 22px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(24, 16, 44, 0.34);
+      transform: scale(0.86) translateY(18px);
+      opacity: 0;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .reward-congrats-backdrop.show .reward-congrats-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+    .reward-congrats-glow {
+      position: absolute;
+      top: -70px;
+      left: 50%;
+      width: 260px;
+      height: 260px;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(124, 108, 196, 0.22) 0%, rgba(245, 200, 76, 0.14) 42%, transparent 72%);
+      pointer-events: none;
+    }
+    .reward-congrats-emblem {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #65589b 0%, #3d3368 100%);
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #b94e34;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 20px rgba(44, 36, 32, 0.05);
+      position: relative;
+      box-shadow: 0 8px 20px rgba(61, 51, 104, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      animation: rewardEmblemPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
+    @keyframes rewardEmblemPop {
+      0% { transform: scale(0.4) rotate(-14deg); }
+      65% { transform: scale(1.1) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .reward-congrats-kicker {
+      margin: 0 0 4px;
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #5f548f;
+    }
+    .reward-congrats-title {
+      margin: 0 0 14px;
+      font-size: 19px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: #2c2420;
+      white-space: nowrap;
+    }
+    .reward-congrats-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ede4da;
+      margin-bottom: 12px;
+      border: 1px solid #efe5dd;
+    }
+    .reward-congrats-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .reward-congrats-item {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #2c2420;
+    }
+    .reward-congrats-note {
+      margin: 0 0 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #8b7a71;
+      line-height: 1.5;
+    }
+    .reward-congrats-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      background: #2c2420;
+      color: #fbf5e9;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .reward-congrats-btn:active { transform: scale(0.97); }
 
     /* === Hizamakura Ticket (Indigo-Plum Woven Fabric Texture) === */
     .ticket-card-shell.hiza {
@@ -1387,19 +1776,16 @@
       </div>
     </div>
 
-    <!-- Today タブ（工事中アイコンのみ） -->
+    <!-- Today タブ（エディトリアル交換カタログ） -->
     <div id="tab-today" class="tab-panel">
-      <div class="today-wip-wrap">
-        <div class="today-wip-icon" aria-label="工事中">
-          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 3h4l3 14H7l3-14Z"></path>
-            <path d="M8.5 10h7"></path>
-            <path d="M7.6 14h8.8"></path>
-            <path d="M4 17h16"></path>
-            <path d="M5 20h14"></path>
-          </svg>
+      <div class="today-head">
+        <div>
+          <h1 class="today-title">Today</h1>
+          <p class="today-sub">膝枕チケで特別なアイテムと交換</p>
         </div>
+        <div id="today-balance-chip" class="today-balance-chip" aria-label="現在の膝枕チケ残高"></div>
       </div>
+      <div id="today-reward-list" class="today-list"></div>
     </div>
 
     <!-- マサチケ タブ（既存そのまま） -->
@@ -1659,6 +2045,42 @@
     </div>
   </div>
 
+  <div id="reward-sheet-backdrop" class="reward-sheet-backdrop" aria-hidden="true">
+    <div class="reward-sheet" role="dialog" aria-modal="true" aria-labelledby="reward-sheet-title">
+      <div class="reward-sheet-handle" aria-hidden="true"></div>
+      <button id="btn-reward-close" type="button" class="reward-sheet-close" aria-label="閉じる">×</button>
+      <div class="reward-sheet-thumb">
+        <img id="reward-sheet-img" src="" alt="">
+      </div>
+      <div class="reward-sheet-title-row">
+        <h2 id="reward-sheet-title" class="reward-sheet-title"></h2>
+        <div id="reward-sheet-cost"></div>
+      </div>
+      <p id="reward-sheet-desc" class="reward-sheet-desc"></p>
+      <div id="reward-sheet-balance" class="reward-sheet-balance"></div>
+      <button id="btn-reward-redeem" type="button" class="reward-sheet-cta masachike"></button>
+    </div>
+  </div>
+
+  <div id="reward-congrats-backdrop" class="reward-congrats-backdrop" aria-hidden="true">
+    <div class="reward-congrats-card" role="dialog" aria-modal="true" aria-labelledby="reward-congrats-title">
+      <div class="reward-congrats-glow" aria-hidden="true"></div>
+      <div class="reward-congrats-emblem" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <p class="reward-congrats-kicker">EXCHANGE COMPLETE</p>
+      <h2 id="reward-congrats-title" class="reward-congrats-title">引き換えおめでとうございます！</h2>
+      <div class="reward-congrats-thumb">
+        <img id="reward-congrats-img" src="" alt="">
+      </div>
+      <p id="reward-congrats-item" class="reward-congrats-item"></p>
+      <p id="reward-congrats-note" class="reward-congrats-note"></p>
+      <button id="btn-reward-congrats-close" type="button" class="reward-congrats-btn">とじる</button>
+    </div>
+  </div>
+
   <div id="del-modal" class="modal-bg">
     <div class="modal">
       <h3>この履歴を削除しますか？</h3>
@@ -1757,6 +2179,7 @@
       document.getElementById('balance-value').textContent = appData.balance;
       document.getElementById('total-added').textContent = appData.totalAdded;
       document.getElementById('total-used').textContent = appData.totalUsed;
+      if (typeof renderToday === 'function') renderToday();
 
       const accNameEl = document.getElementById('account-user-name');
       const accDotEl = document.getElementById('account-user-dot');
@@ -2614,6 +3037,7 @@
         window.__requestHizaMetalRender();
       }
       document.getElementById('hiza-balance-value').textContent = hizaData.balance;
+      if (typeof renderToday === 'function') renderToday();
       document.getElementById('hiza-total-added').textContent = hizaData.totalAdded;
       document.getElementById('hiza-total-used').textContent = hizaData.totalUsed;
 
@@ -3159,6 +3583,284 @@
       }
       requestAnimationFrame(loop);
     })();
+
+    /* === Today タブ 交換カタログ＆詳細シート === */
+    const TODAY_REWARDS = [
+      {
+        id: 'ticket-station',
+        name: '名前入りチケットステーション',
+        sub: 'オリジナル名入れ専用スタンド',
+        ticketType: 'hizamakura',
+        cost: 2,
+        image: 'reward-ticket-station.webp',
+        desc: 'お好きな名前を入れたオリジナル仕様のチケットステーションと交換できます。デスクやリビングに置いて、紙のチケットを飾ったり保管したりして楽しめます。'
+      }
+    ];
+
+    let activeRewardId = null;
+    let rewardRedeeming = false;
+
+    function ticketGlyphSvg(variant) {
+      const fill = variant === 'soft-masachike' ? '#B94D33' : (variant === 'soft-hizamakura' ? '#483E73' : '#FBF5E9');
+      const stroke = variant === 'soft-masachike' ? '#FDF3EE' : (variant === 'soft-hizamakura' ? '#F6F3FC' : (variant === 'hizamakura' ? '#322956' : '#9F3B24'));
+      return `<svg class="ticket-glyph" viewBox="0 0 24 18" fill="none" aria-hidden="true"><path d="M2 4.2A2.2 2.2 0 0 1 4.2 2h15.6A2.2 2.2 0 0 1 22 4.2v2.4a2.4 2.4 0 0 0 0 4.8v2.4a2.2 2.2 0 0 1-2.2 2.2H4.2A2.2 2.2 0 0 1 2 13.8v-2.4a2.4 2.4 0 0 0 0-4.8V4.2Z" fill="${fill}"/><line x1="9" y1="4.4" x2="9" y2="13.6" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="2 2" stroke-linecap="round" opacity="0.78"/></svg>`;
+    }
+
+    function rewardCostBadgeHtml(item) {
+      const type = item.ticketType === 'hizamakura' ? 'hizamakura' : 'masachike';
+      const label = type === 'hizamakura' ? '膝枕チケ' : 'マサチケ';
+      return `<span class="cost-chip ${type}" aria-label="${label} ${item.cost}枚">${ticketGlyphSvg(type)}<span class="cost-x">×</span><span class="cost-num">${item.cost}</span></span>`;
+    }
+
+    function getBalanceForTicketType(ticketType) {
+      return ticketType === 'hizamakura' ? hizaData.balance : appData.balance;
+    }
+
+    function renderToday() {
+      const balChip = document.getElementById('today-balance-chip');
+      if (balChip) {
+        balChip.innerHTML = `${ticketGlyphSvg('soft-hizamakura')}<span class="cost-x">×</span><span>${hizaData.balance}</span>`;
+      }
+      const listEl = document.getElementById('today-reward-list');
+      if (listEl) {
+        listEl.innerHTML = TODAY_REWARDS.map(item => `
+          <button type="button" class="reward-card" data-reward-id="${esc(item.id)}">
+            <div class="reward-thumb">
+              <img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy">
+            </div>
+            <div class="reward-body">
+              <div class="reward-info">
+                <p class="reward-title">${esc(item.name)}</p>
+                <p class="reward-sub">${esc(item.sub)}</p>
+              </div>
+              ${rewardCostBadgeHtml(item)}
+            </div>
+          </button>`).join('');
+      }
+      if (activeRewardId) updateRewardSheetState();
+    }
+
+    const rewardBackdrop = document.getElementById('reward-sheet-backdrop');
+
+    function updateRewardSheetState() {
+      const item = TODAY_REWARDS.find(r => r.id === activeRewardId);
+      if (!item) return;
+      const isHiza = item.ticketType === 'hizamakura';
+      const label = isHiza ? '膝枕チケ' : 'マサチケ';
+      const bal = getBalanceForTicketType(item.ticketType);
+      const shortBy = Math.round((item.cost - bal) * 10) / 10;
+      const canAfford = shortBy <= 0;
+
+      const balEl = document.getElementById('reward-sheet-balance');
+      balEl.classList.toggle('short', !canAfford);
+      balEl.innerHTML = canAfford
+        ? `<span>現在の${label}残高</span><span>${bal}枚</span>`
+        : `<span>残高不足（現在 ${bal}枚）</span><span>あと ${shortBy}枚 必要</span>`;
+
+      const ctaBtn = document.getElementById('btn-reward-redeem');
+      ctaBtn.className = `reward-sheet-cta ${isHiza ? 'hizamakura' : 'masachike'}`;
+      ctaBtn.disabled = rewardRedeeming || !canAfford;
+      if (rewardRedeeming) {
+        ctaBtn.textContent = '交換処理中...';
+      } else {
+        ctaBtn.innerHTML = `${ticketGlyphSvg(item.ticketType)}<span>× ${item.cost} で交換する</span>`;
+      }
+    }
+
+    function openRewardSheet(rewardId) {
+      const item = TODAY_REWARDS.find(r => r.id === rewardId);
+      if (!item) return;
+      activeRewardId = item.id;
+      const imgEl = document.getElementById('reward-sheet-img');
+      imgEl.src = item.image;
+      imgEl.alt = item.name;
+      document.getElementById('reward-sheet-title').textContent = item.name;
+      document.getElementById('reward-sheet-cost').innerHTML = rewardCostBadgeHtml(item);
+      document.getElementById('reward-sheet-desc').textContent = item.desc;
+      updateRewardSheetState();
+      rewardBackdrop.classList.add('show');
+      rewardBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeRewardSheet() {
+      rewardBackdrop.classList.remove('show');
+      rewardBackdrop.setAttribute('aria-hidden', 'true');
+      activeRewardId = null;
+    }
+
+    document.getElementById('today-reward-list').addEventListener('click', (e) => {
+      const card = e.target.closest('.reward-card');
+      if (!card) return;
+      openRewardSheet(card.dataset.rewardId);
+    });
+    document.getElementById('btn-reward-close').addEventListener('click', closeRewardSheet);
+    rewardBackdrop.addEventListener('click', (e) => {
+      if (e.target === rewardBackdrop) closeRewardSheet();
+    });
+
+    async function redeemActiveReward() {
+      const item = TODAY_REWARDS.find(r => r.id === activeRewardId);
+      if (!item || rewardRedeeming) return;
+
+      const isHiza = item.ticketType === 'hizamakura';
+      const bal = getBalanceForTicketType(item.ticketType);
+      if (Math.round(item.cost * 10) > Math.round(bal * 10)) {
+        playBoulderEffect();
+        showToast(`残高不足です（現在の残高：${bal}枚）`);
+        return;
+      }
+
+      rewardRedeeming = true;
+      updateRewardSheetState();
+
+      const memo = `${item.name}と引き換え`;
+      const tempId = (isHiza ? 'hz_' : 't_') + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const entry = {
+        id: tempId,
+        timestamp: nowFormatted(),
+        actor: appData.currentUser,
+        type: 'use',
+        amount: item.cost,
+        delta: -item.cost,
+        memo
+      };
+
+      if (isHiza) {
+        hizaData.history.unshift(entry);
+        recalcHizaTotals();
+        if (!hizaBackendReady) saveHizaLocal();
+        renderHiza();
+      } else {
+        appData.history.unshift(entry);
+        recalcTotals();
+        render();
+      }
+
+      closeRewardSheet();
+      playRewardRedeemEffect(item);
+
+      if (isHiza && !hizaBackendReady) {
+        rewardRedeeming = false;
+        return;
+      }
+
+      pendingOps++;
+      updateSyncBadge();
+      try {
+        const payload = isHiza
+          ? { action: 'add', ticketType: 'hizamakura', id: tempId, type: 'use', amount: item.cost, memo }
+          : { action: 'add', id: tempId, type: 'use', amount: item.cost, memo };
+        const json = await postApi(payload);
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        if (!json.ok) {
+          if (isHiza) {
+            hizaData.history = hizaData.history.filter(h => h.id !== tempId);
+            if (json.data) applyHizaFromServer(json.data);
+            else recalcHizaTotals();
+            renderHiza();
+          } else {
+            appData.history = appData.history.filter(h => h.id !== tempId);
+            if (json.data) appData = json.data;
+            else recalcTotals();
+            render();
+          }
+          if (json.error === 'INSUFFICIENT_BALANCE') {
+            playBoulderEffect();
+            showToast('残高不足のため取り消されました');
+          } else {
+            showToast('保存に失敗したため元に戻しました');
+          }
+          return;
+        }
+        if (pendingOps === 0 && json.data) {
+          if (isHiza) {
+            applyHizaFromServer(json.data);
+            renderHiza();
+          } else {
+            appData = json.data;
+            render();
+          }
+        }
+      } catch (e) {
+        pendingOps = Math.max(0, pendingOps - 1);
+        updateSyncBadge();
+        if (isHiza) {
+          hizaData.history = hizaData.history.filter(h => h.id !== tempId);
+          recalcHizaTotals();
+          renderHiza();
+        } else {
+          appData.history = appData.history.filter(h => h.id !== tempId);
+          recalcTotals();
+          render();
+        }
+        showToast('通信エラーのため元に戻しました');
+      } finally {
+        rewardRedeeming = false;
+      }
+    }
+
+    const rewardCongratsBackdrop = document.getElementById('reward-congrats-backdrop');
+
+    function closeRewardCongrats() {
+      rewardCongratsBackdrop.classList.remove('show');
+      rewardCongratsBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    function playRewardRedeemEffect(item) {
+      const w = window.innerWidth, h = window.innerHeight;
+      const colors = ['#ffd700', '#f5c84c', '#7c6cc4', '#a78bfa', '#e07a5f', '#2ec4b6', '#ffffff'];
+      for (let i = 0; i < 150; i++) {
+        const fromLeft = i % 2 === 0;
+        const angle = fromLeft
+          ? (-Math.PI * 0.14 - Math.random() * Math.PI * 0.32)
+          : (-Math.PI * 0.86 + Math.random() * Math.PI * 0.32);
+        const speed = 13 + Math.random() * 14;
+        particles.push({
+          x: fromLeft ? -10 : w + 10,
+          y: h * (0.68 + Math.random() * 0.24),
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          gravity: 0.30, drag: 0.986,
+          w: 6 + Math.random() * 8, h: 4 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.32,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: i % 5 === 0 ? 'star' : 'rect',
+          life: 1.15 + Math.random() * 0.45, decay: 0.009 + Math.random() * 0.005
+        });
+      }
+      for (let j = 0; j < 44; j++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 4.5 + Math.random() * 9.5;
+        particles.push({
+          x: w / 2, y: h * 0.45,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2.2,
+          gravity: 0.16, drag: 0.962,
+          w: 7 + Math.random() * 6, h: 7 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.26,
+          color: j % 3 === 0 ? '#ffd700' : (j % 3 === 1 ? '#fff6b7' : '#c4b5fd'),
+          shape: 'star',
+          life: 1.05, decay: 0.015
+        });
+      }
+      startParticleLoop();
+
+      const label = item.ticketType === 'hizamakura' ? '膝枕チケ' : 'マサチケ';
+      const imgEl = document.getElementById('reward-congrats-img');
+      imgEl.src = item.image;
+      imgEl.alt = item.name;
+      document.getElementById('reward-congrats-item').textContent = item.name;
+      document.getElementById('reward-congrats-note').textContent = `${label} ${item.cost}枚を使用し、「${item.name}と引き換え」として履歴に記録しました。`;
+      rewardCongratsBackdrop.classList.add('show');
+      rewardCongratsBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    document.getElementById('btn-reward-congrats-close').addEventListener('click', closeRewardCongrats);
+    rewardCongratsBackdrop.addEventListener('click', (e) => {
+      if (e.target === rewardCongratsBackdrop) closeRewardCongrats();
+    });
+
+    document.getElementById('btn-reward-redeem').addEventListener('click', redeemActiveReward);
+    renderToday();
 
     fetchState();
   </script>
