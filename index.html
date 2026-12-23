@@ -994,6 +994,90 @@
       border-color: rgba(24, 18, 52, 0.26);
       box-shadow: inset 0 2px 5px rgba(20, 14, 46, 0.28), 0 1px 0 rgba(232, 224, 255, 0.18);
     }
+    /* === 膝枕チケ Plus限定：リアル・ヘアライン金属質感（異方性反射・2軸タッチ連動） === */
+    .hiza-card-stage {
+      perspective: 920px;
+      margin-bottom: 16px;
+    }
+    .hiza-card-stage .ticket-card-shell {
+      margin-bottom: 0;
+    }
+    .ticket-card-shell.hiza.is-plus-metal {
+      transform: rotateX(var(--hiza-rx, 0deg)) rotateY(var(--hiza-ry, 0deg));
+      transform-style: preserve-3d;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      filter: drop-shadow(0 14px 26px rgba(42, 33, 80, 0.36)) drop-shadow(0 4px 8px rgba(20, 14, 46, 0.20));
+    }
+    .ticket-card-shell.hiza.is-plus-metal.is-tilting {
+      transition: transform 0.06s linear;
+    }
+    .ticket-card.hiza.is-plus-metal {
+      background-color: #3e3566;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='196' height='92' viewBox='0 0 196 92'%3E%3Ctext x='204' y='72' text-anchor='end' font-family='-apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif' font-size='76' font-weight='900' letter-spacing='-2' fill='%23F6F3FC' fill-opacity='0.14'%3ELite%3C/text%3E%3C/svg%3E"),
+        linear-gradient(
+          var(--hiza-base-angle, 134deg),
+          #2a224d 0%,
+          #473c73 18%,
+          #6b5fa3 calc(var(--hiza-band, 44%) - 8%),
+          #8276bc var(--hiza-band, 44%),
+          #4e437c calc(var(--hiza-band, 44%) + 12%),
+          #352c5c 72%,
+          #594d8c 88%,
+          #282049 100%
+        );
+      background-repeat: no-repeat, no-repeat;
+      background-position: right 0 top 26px, center;
+      background-size: 196px 92px, 100% 100%;
+      border: 1px solid rgba(235, 228, 255, 0.42);
+      box-shadow:
+        inset 0 var(--hiza-rim-top, 1.5px) 1px rgba(255, 255, 255, var(--hiza-rim-top-op, 0.56)),
+        inset 0 var(--hiza-rim-bot, -1.5px) 2px rgba(18, 12, 42, 0.56),
+        inset var(--hiza-rim-left, 1px) 0 1px rgba(238, 232, 255, var(--hiza-rim-side-op, 0.28)),
+        inset var(--hiza-rim-right, -1px) 0 1px rgba(18, 12, 42, 0.36);
+      touch-action: pan-y;
+    }
+    /* 極細ブラッシュド・ヘアライン金属目 */
+    .ticket-card.hiza.is-plus-metal::before {
+      background-image: repeating-linear-gradient(
+        102deg,
+        rgba(255, 255, 255, 0.085) 0px,
+        rgba(255, 255, 255, 0.085) 1px,
+        rgba(18, 12, 42, 0.09) 1px,
+        rgba(18, 12, 42, 0.09) 2.5px
+      );
+      background-size: auto;
+      mix-blend-mode: overlay;
+      opacity: 0.90;
+    }
+    /* 全面を横切る異方性メタリック光沢帯（スポットライトなし・明暗2重反射） */
+    .ticket-card.hiza.is-plus-metal::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        linear-gradient(
+          var(--hiza-sheen-angle, 118deg),
+          transparent calc(var(--hiza-band, 44%) - 26%),
+          rgba(28, 20, 62, 0.22) calc(var(--hiza-band, 44%) - 14%),
+          rgba(235, 228, 255, 0.20) calc(var(--hiza-band, 44%) - 5%),
+          rgba(255, 255, 255, 0.62) var(--hiza-band, 44%),
+          rgba(226, 218, 255, 0.22) calc(var(--hiza-band, 44%) + 6%),
+          rgba(24, 16, 54, 0.20) calc(var(--hiza-band, 44%) + 16%),
+          transparent calc(var(--hiza-band, 44%) + 28%)
+        ),
+        linear-gradient(
+          var(--hiza-sheen-angle, 118deg),
+          transparent calc(var(--hiza-sub-band, 78%) - 14%),
+          rgba(240, 234, 255, 0.24) var(--hiza-sub-band, 78%),
+          transparent calc(var(--hiza-sub-band, 78%) + 14%)
+        );
+      mix-blend-mode: soft-light;
+      opacity: 0.96;
+    }
     .quick-btn.hiza.active { background: #ece8f6; color: #4e447d; }
     .btn-use.hiza {
       background: linear-gradient(135deg, #6b5fa0, #4b417a);
@@ -1418,6 +1502,7 @@
         シート側の膝枕チケ対応が未反映のため、現在は端末内プレビューとして保存しています。
       </div>
 
+      <div id="hiza-card-stage" class="hiza-card-stage">
       <div id="hiza-card-shell" class="ticket-card-shell hiza">
         <div id="hiza-card" class="ticket-card hiza">
           <div class="ticket-top">
@@ -1440,6 +1525,7 @@
             </div>
           </div>
         </div>
+      </div>
       </div>
 
       <div class="card">
@@ -2547,6 +2633,15 @@
     }
 
     function renderHiza() {
+      const isPlusMetal = appData.plan === 'plus';
+      const hizaShellEl = document.getElementById('hiza-card-shell');
+      const hizaCardEl = document.getElementById('hiza-card');
+      if (hizaShellEl) hizaShellEl.classList.toggle('is-plus-metal', isPlusMetal);
+      if (hizaCardEl) hizaCardEl.classList.toggle('is-plus-metal', isPlusMetal);
+      if (!isPlusMetal && hizaShellEl) {
+        hizaShellEl.style.removeProperty('--hiza-rx');
+        hizaShellEl.style.removeProperty('--hiza-ry');
+      }
       document.getElementById('hiza-balance-value').textContent = hizaData.balance;
       document.getElementById('hiza-total-added').textContent = hizaData.totalAdded;
       document.getElementById('hiza-total-used').textContent = hizaData.totalUsed;
@@ -2814,6 +2909,101 @@
         showToast('通信エラーが発生しました');
       }
     });
+
+
+    /* === 膝枕チケ Plus限定：2軸タッチ連動（左右＋上下アングル）異方性ヘアライン光沢 === */
+    (function initHizaPlusMetal() {
+      const stage = document.getElementById('hiza-card-stage');
+      const shell = document.getElementById('hiza-card-shell');
+      const card = document.getElementById('hiza-card');
+      if (!stage || !shell || !card) return;
+
+      let touching = false;
+      let phase = 0;
+
+      function applyMetalTilt(nx, ny, with3d) {
+        const cx = Math.max(-1, Math.min(1, nx));
+        const cy = Math.max(-1, Math.min(1, ny));
+        const band = 46 + cx * 34 + cy * 22;
+        const subBand = 82 - cx * 24 - cy * 16;
+        const baseAngle = 134 + cx * 22 - cy * 20;
+        const sheenAngle = 118 + cx * 16 - cy * 24;
+        const rimTopOp = Math.max(0.22, Math.min(0.82, 0.54 - cy * 0.28));
+        const rimSideOp = Math.max(0.14, Math.min(0.62, 0.30 + cx * 0.22));
+
+        card.style.setProperty('--hiza-band', band.toFixed(1) + '%');
+        card.style.setProperty('--hiza-sub-band', subBand.toFixed(1) + '%');
+        card.style.setProperty('--hiza-base-angle', baseAngle.toFixed(1) + 'deg');
+        card.style.setProperty('--hiza-sheen-angle', sheenAngle.toFixed(1) + 'deg');
+        card.style.setProperty('--hiza-rim-top-op', rimTopOp.toFixed(2));
+        card.style.setProperty('--hiza-rim-side-op', rimSideOp.toFixed(2));
+
+        if (with3d) {
+          shell.style.setProperty('--hiza-rx', (-cy * 8.5).toFixed(2) + 'deg');
+          shell.style.setProperty('--hiza-ry', (cx * 9.5).toFixed(2) + 'deg');
+        } else {
+          shell.style.setProperty('--hiza-rx', (-cy * 2.2).toFixed(2) + 'deg');
+          shell.style.setProperty('--hiza-ry', (cx * 2.8).toFixed(2) + 'deg');
+        }
+      }
+
+      function updateFromPoint(clientX, clientY) {
+        if (appData.plan !== 'plus') return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+        applyMetalTilt(nx, ny, true);
+      }
+
+      stage.addEventListener('pointerdown', e => {
+        if (appData.plan !== 'plus' || e.target.closest('button')) return;
+        touching = true;
+        shell.classList.add('is-tilting');
+        updateFromPoint(e.clientX, e.clientY);
+      });
+
+      stage.addEventListener('pointermove', e => {
+        if (appData.plan !== 'plus') return;
+        if (touching || e.pointerType === 'mouse') {
+          shell.classList.add('is-tilting');
+          updateFromPoint(e.clientX, e.clientY);
+        }
+      });
+
+      function endTouch() {
+        if (!touching) return;
+        touching = false;
+        shell.classList.remove('is-tilting');
+        applyMetalTilt(0, 0, false);
+      }
+
+      stage.addEventListener('pointerup', endTouch);
+      stage.addEventListener('pointercancel', endTouch);
+      stage.addEventListener('pointerleave', () => {
+        if (!touching) {
+          shell.classList.remove('is-tilting');
+          applyMetalTilt(0, 0, false);
+        }
+      });
+
+      window.addEventListener('scroll', () => {
+        if (appData.plan !== 'plus' || activeTab !== 'hizamakura' || touching) return;
+        const sy = Math.max(-1, Math.min(1, (window.scrollY - 80) / 160));
+        applyMetalTilt(Math.sin(phase) * 0.30, sy * 0.72, false);
+      }, { passive: true });
+
+      function idleLoop() {
+        if (appData.plan === 'plus' && activeTab === 'hizamakura' && !touching) {
+          phase += 0.015;
+          const nx = Math.sin(phase) * 0.52;
+          const ny = Math.cos(phase * 0.72) * 0.38;
+          applyMetalTilt(nx, ny, false);
+        }
+        requestAnimationFrame(idleLoop);
+      }
+      requestAnimationFrame(idleLoop);
+    })();
 
     fetchState();
   </script>
