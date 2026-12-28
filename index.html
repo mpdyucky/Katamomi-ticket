@@ -3687,6 +3687,7 @@
         sub: 'BYE BYE MANUTA・野毛山動物園',
         ticketType: 'hizamakura',
         cost: 0,
+        oneTime: true,
         image: 'reward-manuta-ticket.webp',
         desc: '野毛山動物園の「BYE BYE MANUTA LAST TOUR 2027」記念マヌタチケと無料で交換できます。チケット消費なしでそのまま受け取れます。'
       },
@@ -3739,8 +3740,27 @@
       return ticketType === 'hizamakura' ? hizaData.balance : appData.balance;
     }
 
+    const FREE_REDEEMED_KEY = 'katamomi_redeemed_free_v1';
+    function getFreeRedeemedSet() {
+      try {
+        const raw = localStorage.getItem(FREE_REDEEMED_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+    function markFreeRedeemed(id) {
+      try {
+        const s = getFreeRedeemedSet();
+        s.add(id);
+        localStorage.setItem(FREE_REDEEMED_KEY, JSON.stringify([...s]));
+      } catch (e) {}
+    }
+
     function isRewardRedeemed(item) {
       if (!item || !item.oneTime) return false;
+      if (item.cost === 0 && getFreeRedeemedSet().has(item.id)) return true;
       const hist = item.ticketType === 'hizamakura' ? hizaData.history : appData.history;
       const marker = `${item.name}と引き換え`;
       return Array.isArray(hist) && hist.some(h => h.type === 'use' && String(h.memo || '').includes(marker));
@@ -3875,6 +3895,10 @@
       }
 
       if (item.cost === 0) {
+        if (item.oneTime) {
+          markFreeRedeemed(item.id);
+          renderToday();
+        }
         closeRewardSheet();
         playRewardRedeemEffect(item);
         return;
