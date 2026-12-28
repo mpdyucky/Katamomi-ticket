@@ -1047,6 +1047,16 @@
       border: 1px solid #e1d9f2;
       white-space: nowrap;
     }
+    .reward-free-tag {
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fdf3e6;
+      color: #b5651d;
+      border: 1px solid #f0d7b4;
+      white-space: nowrap;
+    }
     .reward-card.is-redeemed {
       background: #f2f0ee;
       border-color: #e2deda;
@@ -3672,6 +3682,15 @@
     /* === Today タブ 交換カタログ＆詳細シート === */
     const TODAY_REWARDS = [
       {
+        id: 'manuta-ticket',
+        name: 'マヌタチケへ交換',
+        sub: 'BYE BYE MANUTA・野毛山動物園',
+        ticketType: 'hizamakura',
+        cost: 0,
+        image: 'reward-manuta-ticket.webp',
+        desc: '野毛山動物園の「BYE BYE MANUTA LAST TOUR 2027」記念マヌタチケと無料で交換できます。チケット消費なしでそのまま受け取れます。'
+      },
+      {
         id: 'ticket-station',
         name: '名前入りチケットステーション',
         sub: 'オリジナル名入れ専用スタンド',
@@ -3741,7 +3760,7 @@
         });
         listEl.innerHTML = ordered.map(item => {
           const done = isRewardRedeemed(item);
-          const limitHtml = item.oneTime ? `<span class="reward-limit-tag">1回限定</span>` : '';
+          const limitHtml = (item.oneTime ? `<span class="reward-limit-tag">1回限定</span>` : '') + (item.cost === 0 ? `<span class="reward-free-tag">無料</span>` : '');
           const ribbonHtml = done
             ? `<div class="reward-redeemed-wrap" aria-hidden="true"><div class="reward-redeemed-ribbon"><span class="reward-redeemed-ja">引換済</span><span class="reward-redeemed-en">REDEEMED</span></div></div>`
             : '';
@@ -3783,15 +3802,21 @@
 
       const balEl = document.getElementById('reward-sheet-balance');
       balEl.classList.toggle('short', !canAfford);
-      balEl.innerHTML = canAfford
-        ? `<span>現在の${label}残高</span><span>${bal}枚</span>`
-        : `<span>残高不足（現在 ${bal}枚）</span><span>あと ${shortBy}枚 必要</span>`;
+      if (item.cost === 0) {
+        balEl.innerHTML = `<span>必要チケット</span><span>0枚（無料・消費なし）</span>`;
+      } else {
+        balEl.innerHTML = canAfford
+          ? `<span>現在の${label}残高</span><span>${bal}枚</span>`
+          : `<span>残高不足（現在 ${bal}枚）</span><span>あと ${shortBy}枚 必要</span>`;
+      }
 
       const ctaBtn = document.getElementById('btn-reward-redeem');
       ctaBtn.className = `reward-sheet-cta ${isHiza ? 'hizamakura' : 'masachike'}`;
       ctaBtn.disabled = rewardRedeeming || !canAfford;
       if (rewardRedeeming) {
         ctaBtn.textContent = '交換処理中...';
+      } else if (item.cost === 0) {
+        ctaBtn.innerHTML = `${ticketGlyphSvg(item.ticketType)}<span>× 0 で交換する（無料）</span>`;
       } else {
         ctaBtn.innerHTML = `${ticketGlyphSvg(item.ticketType)}<span>× ${item.cost} で交換する</span>`;
       }
@@ -3846,6 +3871,12 @@
       if (Math.round(item.cost * 10) > Math.round(bal * 10)) {
         playBoulderEffect();
         showToast(`残高不足です（現在の残高：${bal}枚）`);
+        return;
+      }
+
+      if (item.cost === 0) {
+        closeRewardSheet();
+        playRewardRedeemEffect(item);
         return;
       }
 
@@ -3988,7 +4019,9 @@
       imgEl.src = item.image;
       imgEl.alt = item.name;
       document.getElementById('reward-congrats-item').textContent = item.name;
-      document.getElementById('reward-congrats-note').textContent = `${label} ${item.cost}枚を使用し、「${item.name}と引き換え」として履歴に記録しました。`;
+      document.getElementById('reward-congrats-note').textContent = item.cost === 0
+        ? `チケット消費なし（無料）で「${item.name}」を引き換えました。`
+        : `${label} ${item.cost}枚を使用し、「${item.name}と引き換え」として履歴に記録しました。`;
       rewardCongratsBackdrop.classList.add('show');
       rewardCongratsBackdrop.setAttribute('aria-hidden', 'false');
     }
